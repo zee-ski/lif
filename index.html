@@ -1099,7 +1099,7 @@
     // State & DOM References
     let activeCategory = "all";
     let searchQuery = "";
-    let selectedIssueId = ISSUES_DATA[0].id;
+    let selectedIssueId = window.innerWidth >= 1024 ? ISSUES_DATA[0].id : null;
     let toastTimer = null;
 
     const searchInput = document.getElementById("search-input");
@@ -1243,13 +1243,14 @@
 
       emptyStateEl.classList.add("hidden");
 
-      if (!filtered.some(i => i.id === selectedIssueId)) {
+      if (window.innerWidth >= 1024 && !filtered.some(i => i.id === selectedIssueId)) {
         selectedIssueId = filtered[0].id;
       }
 
       issueListEl.innerHTML = filtered
         .map(issue => {
-          const isActive = issue.id === selectedIssueId;
+          const isMobileModalOpen = mobileDetailModal && !mobileDetailModal.classList.contains("hidden");
+          const isActive = (window.innerWidth >= 1024 || isMobileModalOpen) && issue.id === selectedIssueId;
 
           const primaryChipsHtml = issue.primaryShortcuts.length
             ? issue.primaryShortcuts
@@ -1309,11 +1310,11 @@
       document.querySelectorAll(".issue-card").forEach(card => {
         card.addEventListener("click", () => {
           selectedIssueId = card.dataset.id;
-          renderIssueList();
           renderDetailPanel(true);
           if (window.innerWidth < 1024) {
             openMobileDetailModal();
           }
+          renderIssueList();
         });
       });
     }
@@ -1332,6 +1333,10 @@
     function closeMobileDetailModal() {
       mobileDetailModal.classList.add("hidden");
       document.body.style.overflow = "";
+      if (window.innerWidth < 1024) {
+        selectedIssueId = null;
+        renderIssueList();
+      }
     }
 
     // Render Hero Inspector Panel (Desktop Split-View + Mobile Pop-Up Window)
@@ -1638,10 +1643,10 @@
       categoryPills.forEach(pill => {
         if (pill.dataset.cat === activeCategory) {
           pill.classList.add("bg-[#111111]", "text-white");
-          pill.classList.remove("text-[#5E6460]");
+          pill.classList.remove("text-[#5E6460]", "hover:text-[#111111]");
         } else {
           pill.classList.remove("bg-[#111111]", "text-white");
-          pill.classList.add("text-[#5E6460]");
+          pill.classList.add("text-[#5E6460]", "hover:text-[#111111]");
         }
       });
     }
