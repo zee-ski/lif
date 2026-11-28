@@ -834,13 +834,12 @@
             <!-- Root Cause Card (Matches White Root Cause Card) -->
             <div class="rounded-2xl p-4 sm:p-5 bg-white border border-[#E2E4E3]">
               <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#5E6460] mb-1.5">
-                Root Cause *
+                Root Cause (Optional)
               </label>
               <textarea
                 id="form-root-cause"
                 rows="2"
-                required
-                placeholder="Why this issue happens..."
+                placeholder="Optional: Why this issue happens..."
                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
               ></textarea>
             </div>
@@ -862,30 +861,47 @@
               ></textarea>
             </div>
 
-            <!-- Screenshots & Keywords -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                  Screenshot Paths (comma separated, optional)
+            <!-- Screenshot Manager & Direct File Upload -->
+            <div class="rounded-2xl p-4 sm:p-5 bg-[#F7F8F7] border border-[#E2E4E3] space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="block text-xs font-extrabold uppercase tracking-wider text-[#111111]">
+                    Screenshots (Optional)
+                  </span>
+                  <span class="block text-[11px] text-[#5E6460] mt-0.5">
+                    Preview existing screenshots, remove them, or upload new image files directly to <code class="font-mono-code text-[#111111]">images/</code>.
+                  </span>
+                </div>
+                <label
+                  for="admin-image-file-input"
+                  class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111111] hover:bg-[#16A34A] text-white text-xs font-bold shadow-xs transition"
+                >
+                  <span>+ Upload Screenshot(s)</span>
+                  <input
+                    id="admin-image-file-input"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    class="hidden"
+                  />
                 </label>
-                <input
-                  id="form-images"
-                  type="text"
-                  placeholder="e.g. images/issue-23.png"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                />
               </div>
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                  Search Keywords (optional)
-                </label>
-                <input
-                  id="form-keywords"
-                  type="text"
-                  placeholder="extra search terms..."
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                />
-              </div>
+
+              <!-- Existing & Queued Screenshot Cards -->
+              <div id="admin-screenshots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Search Keywords -->
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                Search Keywords (Optional)
+              </label>
+              <input
+                id="form-keywords"
+                type="text"
+                placeholder="extra search terms..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+              />
             </div>
           </form>
         </section>
@@ -2294,15 +2310,21 @@
           <!-- 2. Alternate Solution (If Applicable) -->
           ${altSectionHtml}
 
-          <!-- 3. Root Cause -->
-          <div class="mt-4 rounded-2xl p-4 sm:p-5 bg-white border border-[#E2E4E3]">
-            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#5E6460] mb-1.5">
-              Root Cause
-            </span>
-            <p class="text-sm text-[#111111] leading-relaxed">
-              ${highlightText(issue.rootCause, searchQuery)}
-            </p>
-          </div>
+          <!-- 3. Root Cause (If Provided) -->
+          ${
+            issue.rootCause && issue.rootCause.trim()
+              ? `
+            <div class="mt-4 rounded-2xl p-4 sm:p-5 bg-white border border-[#E2E4E3]">
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#5E6460] mb-1.5">
+                Root Cause
+              </span>
+              <p class="text-sm text-[#111111] leading-relaxed">
+                ${highlightText(issue.rootCause, searchQuery)}
+              </p>
+            </div>
+          `
+              : ""
+          }
 
           <!-- 4. Escalation Directive -->
           <div class="mt-4 rounded-2xl p-4 bg-[#111111] text-white">
@@ -2526,6 +2548,178 @@
       let adminUseSlidesMode = false;
       let adminDraftSlides = [];
       let adminFilterText = "";
+      let adminDraftScreenshots = []; // [{ path, previewUrl, base64Data, isNewUpload, fallbackHtml }]
+      let pendingGithubImageUploads = []; // [{ path, base64Data }]
+
+      const adminScreenshotsGrid = document.getElementById("admin-screenshots-grid");
+      const adminImageFileInput = document.getElementById("admin-image-file-input");
+
+      function buildRecommendedScreenshotPath(issueNumStr, titleStr, slotIndex, totalSlots, ext = "png") {
+        const slug = (titleStr || "issue")
+          .toLowerCase()
+          .replace(/['"]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .split("-")
+          .slice(0, 4)
+          .join("-") || "screenshot";
+        const suffix = totalSlots > 1 ? `-${slotIndex + 1}` : "";
+        return `images/issue-${issueNumStr}-${slug}${suffix}.${ext}`;
+      }
+
+      function syncDraftScreenshotsFromDom() {
+        if (!adminScreenshotsGrid) return;
+        const cards = adminScreenshotsGrid.querySelectorAll(".admin-ss-card");
+        cards.forEach((card, idx) => {
+          const input = card.querySelector(".ss-path-input");
+          if (input && adminDraftScreenshots[idx]) {
+            let val = input.value.trim();
+            if (val && !val.startsWith("images/")) {
+              val = "images/" + val.replace(/^\/+/, "");
+            }
+            adminDraftScreenshots[idx].path = val;
+          }
+        });
+      }
+
+      function renderAdminScreenshotsEditor() {
+        if (!adminScreenshotsGrid) return;
+        if (!adminDraftScreenshots.length) {
+          adminScreenshotsGrid.innerHTML = `
+            <div class="sm:col-span-2 py-5 px-4 rounded-xl bg-white border border-dashed border-[#CBD0CD] text-center text-xs text-[#5E6460]">
+              No screenshots attached yet. Click <strong>+ Upload Screenshot(s)</strong> above to add one or more images.
+            </div>
+          `;
+          return;
+        }
+
+        adminScreenshotsGrid.innerHTML = adminDraftScreenshots
+          .map((item, idx) => {
+            const cleanBase = item.path.replace(/\.(png|jpe?g|webp)$/i, "");
+            const imgMarkup = item.isNewUpload
+              ? `<img src="${item.previewUrl}" alt="Uploaded screenshot ${idx + 1}" class="w-full h-36 object-contain rounded-xl bg-[#F7F8F7] border border-[#E2E4E3]" />`
+              : `
+                <div class="w-full">
+                  <img
+                    src="${escapeHtml(cleanBase + ".png")}"
+                    data-attempt="0"
+                    alt="Existing screenshot ${idx + 1}"
+                    class="w-full h-36 object-contain rounded-xl bg-[#F7F8F7] border border-[#E2E4E3]"
+                    onerror="handleImgFallback(this, '${escapeHtml(item.path)}')"
+                  />
+                  <div class="hidden w-full h-36 overflow-hidden rounded-xl border border-[#E2E4E3] bg-[#F7F8F7] flex items-center justify-center p-2 text-[11px] text-[#5E6460] text-center">
+                    <span>Preview will load once published to <code class="font-mono-code">${escapeHtml(item.path)}</code></span>
+                  </div>
+                </div>
+              `;
+
+            return `
+              <div class="admin-ss-card rounded-2xl p-3 bg-white border border-[#E2E4E3] flex flex-col justify-between gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    item.isNewUpload
+                      ? "bg-[#DCFCE7] text-[#15803D]"
+                      : "bg-[#F2F2F2] text-[#5E6460]"
+                  }">
+                    ${item.isNewUpload ? `New Upload #${idx + 1}` : `Existing #${idx + 1}`}
+                  </span>
+                  <button
+                    type="button"
+                    data-remove-ss="${idx}"
+                    class="remove-ss-btn px-2.5 py-0.5 rounded-full bg-[#FEF2F2] hover:bg-[#DC2626] text-[#DC2626] hover:text-white text-[10px] font-bold transition"
+                  >
+                    Delete
+                  </button>
+                </div>
+
+                ${imgMarkup}
+
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Recommended Filename (Editable)
+                  </label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(item.path)}"
+                    class="ss-path-input w-full px-2.5 py-1.5 rounded-lg bg-[#F7F8F7] border border-[#E2E4E3] text-[11px] font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        adminScreenshotsGrid.querySelectorAll(".remove-ss-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            syncDraftScreenshotsFromDom();
+            const rmIdx = Number(btn.dataset.removeSs);
+            adminDraftScreenshots.splice(rmIdx, 1);
+            renderAdminScreenshotsEditor();
+            showToast("Screenshot removed from issue");
+          });
+        });
+      }
+
+      if (adminImageFileInput) {
+        adminImageFileInput.addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+
+          syncDraftScreenshotsFromDom();
+          const issueNumStr = adminEditingId
+            ? String(adminEditingId).padStart(2, "0")
+            : String(liveIssues.length + 1).padStart(2, "0");
+          const currentTitle = document.getElementById("form-title").value.trim() || "issue";
+          const totalAfter = adminDraftScreenshots.length + files.length;
+
+          // Update existing single-slot filename if transitioning from 1 to multiple
+          if (adminDraftScreenshots.length === 1 && totalAfter > 1) {
+            const first = adminDraftScreenshots[0];
+            if (first.isNewUpload) {
+              const extMatch = first.path.match(/\.([a-z0-9]+)$/i);
+              first.path = buildRecommendedScreenshotPath(
+                issueNumStr,
+                currentTitle,
+                0,
+                totalAfter,
+                extMatch ? extMatch[1] : "png"
+              );
+            }
+          }
+
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const extMatch = file.name.match(/\.([a-z0-9]+)$/i);
+            const ext = extMatch ? extMatch[1].toLowerCase() : "png";
+            const slotIdx = adminDraftScreenshots.length;
+            const recPath = buildRecommendedScreenshotPath(
+              issueNumStr,
+              currentTitle,
+              slotIdx,
+              totalAfter,
+              ext
+            );
+
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(file);
+            });
+
+            const base64Data = String(dataUrl).split(",")[1] || "";
+            adminDraftScreenshots.push({
+              path: recPath,
+              previewUrl: dataUrl,
+              base64Data,
+              isNewUpload: true
+            });
+          }
+
+          adminImageFileInput.value = "";
+          renderAdminScreenshotsEditor();
+          showToast(`${files.length} screenshot(s) added with recommended name`);
+        });
+      }
 
       function setAdminResolutionMode(useSlides) {
         adminUseSlidesMode = useSlides;
@@ -2798,6 +2992,7 @@
       function resetAdminForm() {
         adminEditingId = null;
         adminDraftSlides = [];
+        adminDraftScreenshots = [];
         if (adminFormBadge) adminFormBadge.textContent = "NEW";
         if (adminFormHeading) adminFormHeading.textContent = "Add New Issue";
         if (adminDeleteBtn) adminDeleteBtn.classList.add("hidden");
@@ -2805,6 +3000,7 @@
         const catEl = document.getElementById("form-category");
         if (catEl) catEl.value = "links";
         setAdminResolutionMode(false);
+        renderAdminScreenshotsEditor();
       }
 
       function populateAdminForm(issue) {
@@ -2823,13 +3019,30 @@
         document.getElementById("form-root-cause").value = issue.rootCause || "";
         document.getElementById("form-escalation").value = issue.escalation || "";
         document.getElementById("form-keywords").value = issue.keywords || "";
-        const imgs =
-          issue.customImages && issue.customImages.length
-            ? issue.customImages
-            : issue.visualKey && VISUAL_MOCKUPS[issue.visualKey]
-            ? VISUAL_MOCKUPS[issue.visualKey].map((m) => m.imgSrc).filter(Boolean)
-            : [];
-        document.getElementById("form-images").value = imgs.join(", ");
+
+        if (Array.isArray(issue.customImages) && issue.customImages.length > 0) {
+          adminDraftScreenshots = issue.customImages.map((src) => {
+            const pending = pendingGithubImageUploads.find((u) => u.path === src);
+            return {
+              path: src,
+              previewUrl: pending ? `data:image/png;base64,${pending.base64Data}` : null,
+              base64Data: pending ? pending.base64Data : null,
+              isNewUpload: Boolean(pending)
+            };
+          });
+        } else if (issue.visualKey && VISUAL_MOCKUPS[issue.visualKey]) {
+          adminDraftScreenshots = VISUAL_MOCKUPS[issue.visualKey]
+            .filter((m) => m.imgSrc)
+            .map((m) => ({
+              path: m.imgSrc,
+              previewUrl: null,
+              base64Data: null,
+              isNewUpload: false
+            }));
+        } else {
+          adminDraftScreenshots = [];
+        }
+        renderAdminScreenshotsEditor();
 
         if (Array.isArray(issue.primarySlides) && issue.primarySlides.length > 0) {
           adminDraftSlides = JSON.parse(JSON.stringify(issue.primarySlides));
@@ -2968,11 +3181,20 @@
           const rootCause = document.getElementById("form-root-cause").value.trim();
           const escalation = document.getElementById("form-escalation").value.trim();
           const keywords = document.getElementById("form-keywords").value.trim();
-          const customImages = document
-            .getElementById("form-images")
-            .value.split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
+
+          syncDraftScreenshotsFromDom();
+          const validScreenshots = adminDraftScreenshots.filter((s) => s.path && s.path.trim());
+          validScreenshots.forEach((s) => {
+            if (s.isNewUpload && s.base64Data) {
+              const existingPendingIdx = pendingGithubImageUploads.findIndex((u) => u.path === s.path);
+              if (existingPendingIdx !== -1) {
+                pendingGithubImageUploads[existingPendingIdx].base64Data = s.base64Data;
+              } else {
+                pendingGithubImageUploads.push({ path: s.path, base64Data: s.base64Data });
+              }
+            }
+          });
+          const customImages = validScreenshots.map((s) => s.path);
 
           if (!title || !finalSteps.length) {
             showToast("Title and at least 1 step are required");
@@ -2993,11 +3215,11 @@
                 steps: finalSteps,
                 primarySlides: finalSlides,
                 altSolution: altSolutionRaw || null,
-                rootCause,
+                rootCause: rootCause || "",
                 escalation,
                 keywords,
-                customImages: customImages.length ? customImages : undefined,
-                visualKey: customImages.length ? undefined : existing.visualKey
+                customImages: customImages,
+                visualKey: undefined
               };
             }
             if (adminFormHeading) adminFormHeading.textContent = title;
@@ -3015,10 +3237,10 @@
               steps: finalSteps,
               primarySlides: finalSlides,
               altSolution: altSolutionRaw || null,
-              rootCause,
+              rootCause: rootCause || "",
               escalation,
               keywords,
-              customImages: customImages.length ? customImages : undefined
+              customImages: customImages
             };
             liveIssues.push(newIssue);
             adminEditingId = nextId;
@@ -3067,6 +3289,45 @@
           adminPublishBtn.textContent = "Publishing...";
 
           try {
+            // 1. Upload any newly attached screenshot files directly to GitHub images/ folder
+            for (const imgUpload of pendingGithubImageUploads) {
+              const imgApiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${imgUpload.path}`;
+              let imgSha = null;
+              const checkImg = await fetch(imgApiUrl, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  Accept: "application/vnd.github+json"
+                }
+              });
+              if (checkImg.ok) {
+                const existingImgData = await checkImg.json();
+                imgSha = existingImgData.sha;
+              }
+
+              const imgPutBody = {
+                message: `Upload screenshot ${imgUpload.path} via Lif Admin Panel`,
+                content: imgUpload.base64Data
+              };
+              if (imgSha) imgPutBody.sha = imgSha;
+
+              const imgPutRes = await fetch(imgApiUrl, {
+                method: "PUT",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  Accept: "application/vnd.github+json",
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify(imgPutBody)
+              });
+
+              if (!imgPutRes.ok) {
+                const errImg = await imgPutRes.json().catch(() => ({}));
+                throw new Error(errImg.message || `Failed uploading ${imgUpload.path}`);
+              }
+            }
+            pendingGithubImageUploads = [];
+
+            // 2. Commit updated issues.json
             const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/issues.json`;
             let existingSha = null;
 
