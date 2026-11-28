@@ -11,7 +11,6 @@
       "/Site issue"
     ],
     "altShortcut": "/App",
-    "visualKey": "site_cant_reach",
     "keywords": "dns_probe_finished_nxdomain server ip chrome tabs cache clear data site issue",
     "rootCause": "DNS resolution failure or corrupted pre-stored browser cache preventing the device from locating the server.",
     "primarySlides": [
@@ -21,7 +20,6 @@
         "subtitle": "Use when 1–3 browser tabs are open",
         "steps": [
           "Open Settings on your phone.",
-          "Tap Connections.",
           "Tap More connection settings.",
           "Tap Private DNS.",
           "Select Private DNS provider hostname.",
@@ -40,11 +38,20 @@
       }
     ],
     "steps": [
-      "For 1–3 tabs (/DNS): Settings → Connections → More connection settings → Private DNS → Private DNS provider hostname → type dns.google → Save.",
-      "For 3+ tabs (/Clear cache): Chrome (⋮) → Delete browsing data → All time → Clear data (or iPhone Settings → Safari → Clear History and Website Data)."
+      "Open Settings on your phone.",
+      "Tap More connection settings.",
+      "Tap Private DNS.",
+      "Select Private DNS provider hostname.",
+      "In the box, type exactly: dns.google",
+      "Tap Save and reopen the session link.",
+      "Chrome (Android): Open Chrome → tap Three Dots (⋮) at top right → Delete browsing data → set Time range to All time → tap Clear data.",
+      "Safari (iPhone): Go to Settings → scroll down and tap Safari → tap Clear History and Website Data → confirm Clear History and Data."
     ],
     "altSolution": "If the member is not tech-savvy or gets frustrated with manual DNS/cache configuration, share the Habuild App download link (/App) so they bypass the browser completely.",
-    "escalation": "If the issue persists on both Wi-Fi and mobile data after trying DNS, cache clear, and the Habuild App, capture a screenshot and escalate via the Link & Bug form using /link specialist."
+    "escalation": "If the issue persists on both Wi-Fi and mobile data after trying DNS, cache clear, and the Habuild App, capture a screenshot and escalate via the Link & Bug form using /link specialist.",
+    "customImages": [
+      "images/issue-01-site-cant-be-reached.png"
+    ]
   },
   {
     "id": 2,
