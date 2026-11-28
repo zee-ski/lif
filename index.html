@@ -499,316 +499,402 @@
       </footer>
     </div>
 
-    <!-- Admin Panel Modal (Connected to GitHub issues.json) -->
-    <div
-      id="admin-modal"
-      class="hidden fixed inset-0 z-[80] bg-black/70 flex items-center justify-center p-3 sm:p-5"
-    >
-      <div class="bg-white w-full max-w-5xl max-h-[92vh] overflow-y-auto custom-scroll rounded-[28px] p-5 sm:p-7 border border-[#E2E4E3] shadow-2xl">
-        <!-- Admin Top Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAEAEA]">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold uppercase tracking-wider">
-              Live Issue Manager
-            </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-[#111111] mt-1">
-              Lif Admin Panel
-            </h2>
+    <!-- Full-Page Admin View (Matches Normal Lif UI 1:1) -->
+    <div id="admin-page-shell" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-24">
+      <!-- Admin Header (Same Style as Main Header) -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div class="flex items-center justify-between sm:justify-start gap-3.5">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-sm">
+              <svg class="w-7 h-7" viewBox="0 0 80 80" fill="none">
+                <path
+                  d="M64 16C40 16 20 28 18 60C50 58 64 40 64 16Z"
+                  stroke="currentColor"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M14 66C24 54 36 42 50 28"
+                  stroke="currentColor"
+                  stroke-width="4.2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M32 46L32 32M41 37L54 37"
+                  stroke="currentColor"
+                  stroke-width="3.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111]">Lif Admin</h1>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold uppercase tracking-wider">
+                  Editor
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-[#5E6460]">Manage &amp; Publish Live Issues</p>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
+
+          <button
+            id="close-admin-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] hover:bg-[#16A34A] text-white text-xs font-bold shadow-xs active:scale-95 transition"
+          >
+            <span>←</span>
+            <span>Back to Lif</span>
+          </button>
+        </div>
+
+        <!-- Top Actions (Connected Repo + Download + Publish) -->
+        <div id="admin-top-actions" class="hidden flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-[#E2E4E3] text-xs font-semibold text-[#111111]">
+            <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+            <code id="admin-repo-badge" class="font-mono-code text-[#15803D]">owner/repo</code>
             <button
               id="admin-disconnect-btn"
               type="button"
-              class="hidden px-3.5 py-2 rounded-full bg-[#F2F2F2] hover:bg-[#FEF2F2] text-[#5E6460] hover:text-[#DC2626] text-xs font-semibold transition"
+              class="ml-1 pl-2 border-l border-[#E2E4E3] text-[#5E6460] hover:text-[#DC2626] font-semibold transition"
             >
-              Disconnect Token
+              Disconnect
             </button>
+          </div>
+          <button
+            id="admin-download-json-btn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-white border border-[#E2E4E3] hover:border-[#111111] text-xs font-semibold text-[#111111] transition"
+          >
+            Download issues.json
+          </button>
+          <button
+            id="admin-publish-btn"
+            type="button"
+            class="px-5 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold shadow-xs transition"
+          >
+            Publish Live to GitHub
+          </button>
+        </div>
+      </header>
+
+      <!-- Step 1: First-Time Only GitHub Connect Gate -->
+      <div id="admin-connect-gate" class="py-8 sm:py-14 max-w-md mx-auto">
+        <div class="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E4E3] shadow-xs">
+          <div class="w-12 h-12 rounded-2xl bg-[#16A34A] text-white flex items-center justify-center mb-4 shadow-xs">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-extrabold text-[#111111]">Connect Admin to GitHub</h2>
+          <p class="text-xs sm:text-sm text-[#5E6460] mt-1.5 leading-relaxed">
+            First-time setup only. Your credentials are saved privately in your browser (<code class="font-mono-code text-[#111111]">localStorage</code>) and never stored in GitHub files.
+          </p>
+
+          <form id="admin-connect-form" class="mt-5 space-y-4">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                GitHub Username *
+              </label>
+              <input
+                id="gh-owner-input"
+                type="text"
+                required
+                placeholder="e.g. zee-ski"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-medium text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                Repository Name *
+              </label>
+              <input
+                id="gh-repo-input"
+                type="text"
+                required
+                placeholder="e.g. lif"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-medium text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                Fine-Grained Personal Access Token *
+              </label>
+              <input
+                id="gh-token-input"
+                type="password"
+                required
+                placeholder="github_pat_..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+              />
+            </div>
+
+            <p id="admin-connect-error" class="hidden text-xs font-semibold text-[#DC2626]"></p>
+
             <button
-              id="close-admin-btn"
-              type="button"
-              aria-label="Close Admin Panel"
-              class="w-9 h-9 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center font-bold text-lg transition"
+              id="admin-connect-submit"
+              type="submit"
+              class="w-full py-3 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-bold shadow-xs transition"
             >
-              ×
+              Connect &amp; Open Admin Panel
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Step 2: Full-Page Admin Workspace (Identical 12-Col Grid as Main Lif Page) -->
+      <div id="admin-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column (5 cols): Search + Issue Directory (Matches Normal Page) -->
+        <section class="lg:col-span-5 bg-white rounded-[28px] p-4 sm:p-5 border border-[#E2E4E3] shadow-xs lg:sticky lg:top-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
+              All Issues (<span id="admin-issue-count">22</span>)
+            </span>
+            <button
+              id="admin-new-issue-btn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold shadow-xs transition"
+            >
+              + Add New Issue
             </button>
           </div>
-        </div>
 
-        <!-- Step 1: First-Time Only GitHub Connect Gate -->
-        <div id="admin-connect-gate" class="py-6 sm:py-10 max-w-md mx-auto">
-          <div class="bg-[#F7F8F7] rounded-3xl p-6 border border-[#E2E4E3]">
-            <div class="w-11 h-11 rounded-2xl bg-[#16A34A] text-white flex items-center justify-center mb-4 shadow-xs">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          <!-- Search Filter inside Admin -->
+          <div class="relative mb-3">
+            <span class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#16A34A]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
               </svg>
-            </div>
-            <h3 class="text-lg font-extrabold text-[#111111]">Connect Admin to GitHub</h3>
-            <p class="text-xs text-[#5E6460] mt-1 leading-relaxed">
-              First-time setup only. Your credentials are saved privately in your own browser (<code class="font-mono-code text-[#111111]">localStorage</code>) and never stored in GitHub files.
-            </p>
-
-            <form id="admin-connect-form" class="mt-5 space-y-3.5">
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                  GitHub Username *
-                </label>
-                <input
-                  id="gh-owner-input"
-                  type="text"
-                  required
-                  placeholder="e.g. zee-ski"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E4E3] text-sm font-medium text-[#111111] focus:outline-none focus:border-[#16A34A]"
-                />
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                  Repository Name *
-                </label>
-                <input
-                  id="gh-repo-input"
-                  type="text"
-                  required
-                  placeholder="e.g. lif"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E4E3] text-sm font-medium text-[#111111] focus:outline-none focus:border-[#16A34A]"
-                />
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                  Fine-Grained Personal Access Token *
-                </label>
-                <input
-                  id="gh-token-input"
-                  type="password"
-                  required
-                  placeholder="github_pat_..."
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E4E3] text-sm font-mono-code text-[#111111] focus:outline-none focus:border-[#16A34A]"
-                />
-              </div>
-
-              <p id="admin-connect-error" class="hidden text-xs font-semibold text-[#DC2626]"></p>
-
-              <button
-                id="admin-connect-submit"
-                type="submit"
-                class="w-full py-3 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-bold shadow-xs transition"
-              >
-                Connect &amp; Open Admin Panel
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Step 2: Unlocked Admin Workspace -->
-        <div id="admin-workspace" class="hidden mt-4">
-          <!-- Publish Action Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F7F8F7] border border-[#E2E4E3]">
-            <div class="flex items-center gap-2 text-xs font-semibold text-[#111111]">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span>
-              <span>Connected to <code id="admin-repo-badge" class="font-mono-code text-[#15803D]">owner/repo</code></span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                id="admin-download-json-btn"
-                type="button"
-                class="px-3.5 py-2 rounded-full bg-white border border-[#E2E4E3] hover:border-[#111111] text-xs font-semibold text-[#111111] transition"
-              >
-                Download issues.json
-              </button>
-              <button
-                id="admin-publish-btn"
-                type="button"
-                class="px-4 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold shadow-xs transition"
-              >
-                Publish Live to GitHub
-              </button>
-            </div>
+            </span>
+            <input
+              id="admin-search-input"
+              type="text"
+              placeholder="Filter issues in admin..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm font-medium text-[#111111] placeholder-[#8A908C] focus:outline-none focus:bg-white focus:border-[#16A34A] transition"
+            />
           </div>
 
-          <!-- Split Editor: Left = Issue List, Right = Add/Edit Form -->
-          <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left: Draft Issue List -->
-            <div class="lg:col-span-5 bg-[#F7F8F7] rounded-2xl p-4 border border-[#E2E4E3] flex flex-col">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
-                  Issues (<span id="admin-issue-count">22</span>)
+          <div
+            id="admin-issue-list"
+            class="space-y-2.5 max-h-[62vh] lg:max-h-[calc(100vh-260px)] overflow-y-auto custom-scroll pr-1"
+          ></div>
+        </section>
+
+        <!-- Right Column (7 cols): Exact Structured Issue Editor Card -->
+        <section class="lg:col-span-7 bg-white rounded-[28px] p-5 sm:p-7 border border-[#E2E4E3] shadow-xs">
+          <form id="admin-issue-form" class="space-y-5">
+            <!-- Header Bar (Matches Detail Card Header) -->
+            <div class="pb-4 border-b border-[#EAEAEA] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-xs font-mono-code font-bold" id="admin-form-badge">
+                  NEW
                 </span>
-                <button
-                  id="admin-new-issue-btn"
-                  type="button"
-                  class="px-3 py-1.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition"
-                >
-                  + Add New Issue
-                </button>
-              </div>
-              <div
-                id="admin-issue-list"
-                class="space-y-2 max-h-[55vh] overflow-y-auto custom-scroll pr-1"
-              ></div>
-            </div>
-
-            <!-- Right: Add / Edit Issue Form -->
-            <form
-              id="admin-issue-form"
-              class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-[#E2E4E3] space-y-3.5"
-            >
-              <div class="flex items-center justify-between pb-2.5 border-b border-[#EAEAEA]">
-                <h3 id="admin-form-heading" class="text-sm sm:text-base font-extrabold text-[#111111]">
+                <h2 id="admin-form-heading" class="text-xl sm:text-2xl font-extrabold text-[#111111] mt-1">
                   Add New Issue
-                </h3>
+                </h2>
+              </div>
+              <div class="flex items-center gap-2">
                 <button
                   id="admin-delete-issue-btn"
                   type="button"
-                  class="hidden px-3 py-1 rounded-full bg-[#FEF2F2] text-[#DC2626] hover:bg-[#DC2626] hover:text-white text-xs font-bold transition"
+                  class="hidden px-3.5 py-2 rounded-full bg-[#FEF2F2] text-[#DC2626] hover:bg-[#DC2626] hover:text-white text-xs font-bold transition"
                 >
                   Delete Issue
                 </button>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="sm:col-span-2">
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Issue Title *
-                  </label>
-                  <input
-                    id="form-title"
-                    type="text"
-                    required
-                    placeholder="e.g. Link Not Opening on Wi-Fi"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm font-medium text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Category *
-                  </label>
-                  <select
-                    id="form-category"
-                    class="w-full px-3 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm font-medium text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  >
-                    <option value="links">Links &amp; Browser</option>
-                    <option value="app">App &amp; TV</option>
-                    <option value="account">Account &amp; Bot</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Primary / Shortcuts (comma separated)
-                  </label>
-                  <input
-                    id="form-primary-shortcuts"
-                    type="text"
-                    placeholder="e.g. /DNS, /Clear cache"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Alternate / Shortcut (optional)
-                  </label>
-                  <input
-                    id="form-alt-shortcut"
-                    type="text"
-                    placeholder="e.g. /App"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                  Primary Resolution Steps (one step per line) *
-                </label>
-                <textarea
-                  id="form-steps"
-                  rows="4"
-                  required
-                  placeholder="Step 1&#10;Step 2&#10;Step 3"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                ></textarea>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                  Alternate Solution (leave blank if none)
-                </label>
-                <textarea
-                  id="form-alt-solution"
-                  rows="2"
-                  placeholder="Optional alternate solution..."
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                ></textarea>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Root Cause *
-                  </label>
-                  <textarea
-                    id="form-root-cause"
-                    rows="2"
-                    required
-                    placeholder="Why this issue happens..."
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  ></textarea>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Agent Escalation Rule *
-                  </label>
-                  <textarea
-                    id="form-escalation"
-                    rows="2"
-                    required
-                    placeholder="When & how to escalate..."
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  ></textarea>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Screenshot Paths (comma separated, optional)
-                  </label>
-                  <input
-                    id="form-images"
-                    type="text"
-                    placeholder="e.g. images/issue-23.png"
-                    class="w-full px-3.5 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
-                    Search Keywords (optional)
-                  </label>
-                  <input
-                    id="form-keywords"
-                    type="text"
-                    placeholder="extra search terms..."
-                    class="w-full px-3.5 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-              </div>
-
-              <div class="pt-2 flex items-center justify-end gap-2">
                 <button
                   type="submit"
-                  class="px-5 py-2.5 rounded-full bg-[#111111] hover:bg-[#16A34A] text-white text-xs font-bold transition"
+                  class="px-5 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold shadow-xs transition"
                 >
-                  Save Issue to Draft
+                  Save Changes
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
+            </div>
+
+            <!-- Title & Category -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Issue Title *
+                </label>
+                <input
+                  id="form-title"
+                  type="text"
+                  required
+                  placeholder="e.g. Link Not Opening on Wi-Fi"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-semibold text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Category *
+                </label>
+                <select
+                  id="form-category"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-semibold text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                >
+                  <option value="links">Links &amp; Browser</option>
+                  <option value="app">App &amp; TV</option>
+                  <option value="account">Account &amp; Bot</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Shortcuts -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Primary / Shortcuts (comma separated)
+                </label>
+                <input
+                  id="form-primary-shortcuts"
+                  type="text"
+                  placeholder="e.g. /DNS, /Clear cache"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code font-semibold text-[#15803D] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Alternate / Shortcut (optional)
+                </label>
+                <input
+                  id="form-alt-shortcut"
+                  type="text"
+                  placeholder="e.g. /App"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code font-semibold text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+            </div>
+
+            <!-- Primary Resolution Card (Matches Normal Page Primary Card) -->
+            <div class="rounded-2xl p-4 sm:p-5 bg-[#F7F8F7] border border-[#E2E4E3]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
+                  Primary Resolution (Step-by-Step) *
+                </span>
+                <div class="inline-flex rounded-full bg-white p-1 border border-[#E2E4E3]">
+                  <button
+                    type="button"
+                    id="mode-single-btn"
+                    class="px-3 py-1 rounded-full text-[11px] font-bold transition"
+                  >
+                    Single Step List
+                  </button>
+                  <button
+                    type="button"
+                    id="mode-slides-btn"
+                    class="px-3 py-1 rounded-full text-[11px] font-bold transition"
+                  >
+                    Multi-Option Tabs
+                  </button>
+                </div>
+              </div>
+
+              <!-- Single List Mode -->
+              <div id="admin-single-steps-box">
+                <textarea
+                  id="form-steps"
+                  rows="6"
+                  placeholder="Enter one step per line..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E4E3] text-sm text-[#111111] leading-relaxed focus:outline-none focus:border-[#16A34A]"
+                ></textarea>
+                <p class="text-[11px] text-[#5E6460] mt-1">Each line becomes a numbered green step (1, 2, 3...) on the live page.</p>
+              </div>
+
+              <!-- Multi-Slide Tabs Mode (Matches Issue #01 Option 1 / Option 2) -->
+              <div id="admin-slides-box" class="hidden space-y-4">
+                <div id="admin-slides-container" class="space-y-4"></div>
+                <button
+                  type="button"
+                  id="admin-add-slide-btn"
+                  class="px-3.5 py-1.5 rounded-full bg-white border border-[#16A34A] text-[#15803D] hover:bg-[#16A34A] hover:text-white text-xs font-bold transition"
+                >
+                  + Add Option Tab
+                </button>
+              </div>
+            </div>
+
+            <!-- Alternate Solution Card (Matches Green Dashed Box on Normal Page) -->
+            <div class="rounded-2xl p-4 sm:p-5 bg-[#DCFCE7]/40 border border-dashed border-[#16A34A]">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-[#15803D] mb-2">
+                Alternate Solution (Leave blank if none)
+              </label>
+              <textarea
+                id="form-alt-solution"
+                rows="2"
+                placeholder="Optional alternate solution..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#16A34A]/30 text-sm text-[#111111] focus:outline-none focus:border-[#16A34A]"
+              ></textarea>
+            </div>
+
+            <!-- Root Cause Card (Matches White Root Cause Card) -->
+            <div class="rounded-2xl p-4 sm:p-5 bg-white border border-[#E2E4E3]">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#5E6460] mb-1.5">
+                Root Cause *
+              </label>
+              <textarea
+                id="form-root-cause"
+                rows="2"
+                required
+                placeholder="Why this issue happens..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+              ></textarea>
+            </div>
+
+            <!-- Escalation Directive Card (Matches Dark Escalation Card) -->
+            <div class="rounded-2xl p-4 sm:p-5 bg-[#111111] text-white">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                <label class="text-[11px] font-bold uppercase tracking-wider text-[#A3E635]">
+                  Agent Escalation Rule *
+                </label>
+              </div>
+              <textarea
+                id="form-escalation"
+                rows="2"
+                required
+                placeholder="When & how to escalate..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#1E201F] border border-white/15 text-sm text-white placeholder-[#8A908C] focus:outline-none focus:border-[#16A34A]"
+              ></textarea>
+            </div>
+
+            <!-- Screenshots & Keywords -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Screenshot Paths (comma separated, optional)
+                </label>
+                <input
+                  id="form-images"
+                  type="text"
+                  placeholder="e.g. images/issue-23.png"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Search Keywords (optional)
+                </label>
+                <input
+                  id="form-keywords"
+                  type="text"
+                  placeholder="extra search terms..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+            </div>
+          </form>
+        </section>
       </div>
+
+      <!-- Footer -->
+      <footer class="mt-12 text-center">
+        <p class="text-xs font-medium text-[#5E6460]">Made with love by Link &amp; Bug team</p>
+      </footer>
     </div>
 
     <!-- Agent SOP & Shortcut Directory Modal -->
@@ -861,7 +947,7 @@
     </div>
 
     <!-- Floating Circular Bottom Dock -->
-    <div class="fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
+    <div id="bottom-dock" class="fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
       <div class="pointer-events-auto inline-flex items-center gap-2 p-2 rounded-full bg-white border border-[#E2E4E3] shadow-lg">
         <button
           id="dock-search-btn"
@@ -2406,9 +2492,12 @@
         account: "Account & Bot"
       };
 
-      const adminModal = document.getElementById("admin-modal");
+      const appShell = document.getElementById("app-shell");
+      const bottomDock = document.getElementById("bottom-dock");
+      const adminPageShell = document.getElementById("admin-page-shell");
       const openAdminBtn = document.getElementById("open-admin-btn");
       const closeAdminBtn = document.getElementById("close-admin-btn");
+      const adminTopActions = document.getElementById("admin-top-actions");
       const adminDisconnectBtn = document.getElementById("admin-disconnect-btn");
       const adminConnectGate = document.getElementById("admin-connect-gate");
       const adminWorkspace = document.getElementById("admin-workspace");
@@ -2416,14 +2505,169 @@
       const adminConnectError = document.getElementById("admin-connect-error");
       const adminConnectSubmit = document.getElementById("admin-connect-submit");
       const adminRepoBadge = document.getElementById("admin-repo-badge");
+      const adminSearchInput = document.getElementById("admin-search-input");
       const adminIssueListEl = document.getElementById("admin-issue-list");
       const adminIssueCountEl = document.getElementById("admin-issue-count");
       const adminNewBtn = document.getElementById("admin-new-issue-btn");
       const adminDeleteBtn = document.getElementById("admin-delete-issue-btn");
+      const adminFormBadge = document.getElementById("admin-form-badge");
       const adminFormHeading = document.getElementById("admin-form-heading");
       const adminIssueForm = document.getElementById("admin-issue-form");
       const adminPublishBtn = document.getElementById("admin-publish-btn");
       const adminDownloadBtn = document.getElementById("admin-download-json-btn");
+
+      const modeSingleBtn = document.getElementById("mode-single-btn");
+      const modeSlidesBtn = document.getElementById("mode-slides-btn");
+      const adminSingleStepsBox = document.getElementById("admin-single-steps-box");
+      const adminSlidesBox = document.getElementById("admin-slides-box");
+      const adminSlidesContainer = document.getElementById("admin-slides-container");
+      const adminAddSlideBtn = document.getElementById("admin-add-slide-btn");
+
+      let adminUseSlidesMode = false;
+      let adminDraftSlides = [];
+      let adminFilterText = "";
+
+      function setAdminResolutionMode(useSlides) {
+        adminUseSlidesMode = useSlides;
+        if (useSlides) {
+          if (modeSlidesBtn) {
+            modeSlidesBtn.classList.add("bg-[#111111]", "text-white");
+            modeSlidesBtn.classList.remove("text-[#5E6460]");
+          }
+          if (modeSingleBtn) {
+            modeSingleBtn.classList.remove("bg-[#111111]", "text-white");
+            modeSingleBtn.classList.add("text-[#5E6460]");
+          }
+          if (adminSingleStepsBox) adminSingleStepsBox.classList.add("hidden");
+          if (adminSlidesBox) adminSlidesBox.classList.remove("hidden");
+          if (!adminDraftSlides.length) {
+            const currentLines = document
+              .getElementById("form-steps")
+              .value.split("\n")
+              .map((s) => s.trim())
+              .filter(Boolean);
+            adminDraftSlides = [
+              {
+                tabLabel: "Option 1",
+                shortcutBadge: "",
+                subtitle: "Primary method",
+                steps: currentLines.length ? currentLines : [""]
+              }
+            ];
+          }
+          renderAdminSlidesEditor();
+        } else {
+          if (modeSingleBtn) {
+            modeSingleBtn.classList.add("bg-[#111111]", "text-white");
+            modeSingleBtn.classList.remove("text-[#5E6460]");
+          }
+          if (modeSlidesBtn) {
+            modeSlidesBtn.classList.remove("bg-[#111111]", "text-white");
+            modeSlidesBtn.classList.add("text-[#5E6460]");
+          }
+          if (adminSlidesBox) adminSlidesBox.classList.add("hidden");
+          if (adminSingleStepsBox) adminSingleStepsBox.classList.remove("hidden");
+        }
+      }
+
+      function syncDraftSlidesFromDom() {
+        if (!adminSlidesContainer) return;
+        const cards = adminSlidesContainer.querySelectorAll(".admin-slide-card");
+        adminDraftSlides = Array.from(cards).map((card) => ({
+          tabLabel: card.querySelector(".slide-tab-label").value.trim(),
+          shortcutBadge: card.querySelector(".slide-shortcut-badge").value.trim(),
+          subtitle: card.querySelector(".slide-subtitle").value.trim(),
+          steps: card
+            .querySelector(".slide-steps-textarea")
+            .value.split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        }));
+      }
+
+      function renderAdminSlidesEditor() {
+        if (!adminSlidesContainer) return;
+        adminSlidesContainer.innerHTML = adminDraftSlides
+          .map(
+            (sl, idx) => `
+            <div class="admin-slide-card rounded-2xl p-4 bg-white border border-[#E2E4E3] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-[#111111]">Option Tab #${idx + 1}</span>
+                ${
+                  adminDraftSlides.length > 1
+                    ? `<button type="button" data-remove-slide="${idx}" class="remove-slide-btn text-xs font-bold text-[#DC2626] hover:underline">Remove Tab</button>`
+                    : ""
+                }
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  value="${escapeHtml(sl.tabLabel || "")}"
+                  placeholder="Tab Label (e.g. Option 1: /DNS)"
+                  class="slide-tab-label px-3 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-semibold text-[#111111]"
+                />
+                <input
+                  type="text"
+                  value="${escapeHtml(sl.shortcutBadge || "")}"
+                  placeholder="Badge (e.g. /DNS)"
+                  class="slide-shortcut-badge px-3 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#15803D]"
+                />
+                <input
+                  type="text"
+                  value="${escapeHtml(sl.subtitle || "")}"
+                  placeholder="Subtitle / Condition"
+                  class="slide-subtitle px-3 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#5E6460]"
+                />
+              </div>
+              <textarea
+                rows="5"
+                placeholder="Steps for this tab (one step per line)..."
+                class="slide-steps-textarea w-full px-3 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm text-[#111111] leading-relaxed"
+              >${escapeHtml((sl.steps || []).join("\n"))}</textarea>
+            </div>
+          `
+          )
+          .join("");
+
+        adminSlidesContainer.querySelectorAll(".remove-slide-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            syncDraftSlidesFromDom();
+            const rmIdx = Number(btn.dataset.removeSlide);
+            adminDraftSlides.splice(rmIdx, 1);
+            renderAdminSlidesEditor();
+          });
+        });
+      }
+
+      if (modeSingleBtn) {
+        modeSingleBtn.addEventListener("click", () => {
+          if (adminUseSlidesMode) {
+            syncDraftSlidesFromDom();
+            const merged = adminDraftSlides.flatMap((s) => s.steps);
+            if (merged.length) {
+              document.getElementById("form-steps").value = merged.join("\n");
+            }
+          }
+          setAdminResolutionMode(false);
+        });
+      }
+      if (modeSlidesBtn) {
+        modeSlidesBtn.addEventListener("click", () => {
+          setAdminResolutionMode(true);
+        });
+      }
+      if (adminAddSlideBtn) {
+        adminAddSlideBtn.addEventListener("click", () => {
+          syncDraftSlidesFromDom();
+          adminDraftSlides.push({
+            tabLabel: `Option ${adminDraftSlides.length + 1}`,
+            shortcutBadge: "",
+            subtitle: "",
+            steps: [""]
+          });
+          renderAdminSlidesEditor();
+        });
+      }
 
       function loadSavedGitHubCreds() {
         const owner = localStorage.getItem(STORAGE_KEYS.owner) || "";
@@ -2435,11 +2679,11 @@
           if (adminRepoBadge) adminRepoBadge.textContent = `${owner}/${repo}`;
           if (adminConnectGate) adminConnectGate.classList.add("hidden");
           if (adminWorkspace) adminWorkspace.classList.remove("hidden");
-          if (adminDisconnectBtn) adminDisconnectBtn.classList.remove("hidden");
+          if (adminTopActions) adminTopActions.classList.remove("hidden");
         } else {
           if (adminConnectGate) adminConnectGate.classList.remove("hidden");
           if (adminWorkspace) adminWorkspace.classList.add("hidden");
-          if (adminDisconnectBtn) adminDisconnectBtn.classList.add("hidden");
+          if (adminTopActions) adminTopActions.classList.add("hidden");
         }
         return isConnected;
       }
@@ -2482,7 +2726,11 @@
             localStorage.setItem(STORAGE_KEYS.token, token);
 
             loadSavedGitHubCreds();
-            resetAdminForm();
+            if (liveIssues.length > 0) {
+              populateAdminForm(liveIssues[0]);
+            } else {
+              resetAdminForm();
+            }
             renderAdminIssueList();
             showToast("Connected to GitHub!");
           } catch (err) {
@@ -2511,16 +2759,33 @@
       }
 
       function openAdminPanel() {
+        closeDetailModal();
+        if (appShell) appShell.classList.add("hidden");
+        if (bottomDock) bottomDock.classList.add("hidden");
+        if (adminPageShell) adminPageShell.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
         const isAlreadyConnected = loadSavedGitHubCreds();
         if (isAlreadyConnected) {
-          resetAdminForm();
+          const initial = liveIssues.find((i) => i.id === selectedIssueId) || liveIssues[0];
+          if (initial) {
+            populateAdminForm(initial);
+          } else {
+            resetAdminForm();
+          }
           renderAdminIssueList();
         }
-        if (adminModal) adminModal.classList.remove("hidden");
       }
 
       function closeAdminPanel() {
-        if (adminModal) adminModal.classList.add("hidden");
+        if (adminPageShell) adminPageShell.classList.add("hidden");
+        if (appShell) appShell.classList.remove("hidden");
+        if (bottomDock) bottomDock.classList.remove("hidden");
+        if (window.location.hash === "#admin") {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+        renderList();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       function renumberIssues() {
@@ -2532,17 +2797,21 @@
 
       function resetAdminForm() {
         adminEditingId = null;
+        adminDraftSlides = [];
+        if (adminFormBadge) adminFormBadge.textContent = "NEW";
         if (adminFormHeading) adminFormHeading.textContent = "Add New Issue";
         if (adminDeleteBtn) adminDeleteBtn.classList.add("hidden");
         if (adminIssueForm) adminIssueForm.reset();
         const catEl = document.getElementById("form-category");
         if (catEl) catEl.value = "links";
+        setAdminResolutionMode(false);
       }
 
       function populateAdminForm(issue) {
         adminEditingId = issue.id;
+        if (adminFormBadge) adminFormBadge.textContent = `#${issue.number}`;
         if (adminFormHeading) {
-          adminFormHeading.textContent = `Editing #${issue.number}`;
+          adminFormHeading.textContent = issue.title;
         }
         if (adminDeleteBtn) adminDeleteBtn.classList.remove("hidden");
         document.getElementById("form-title").value = issue.title || "";
@@ -2561,29 +2830,60 @@
             ? VISUAL_MOCKUPS[issue.visualKey].map((m) => m.imgSrc).filter(Boolean)
             : [];
         document.getElementById("form-images").value = imgs.join(", ");
+
+        if (Array.isArray(issue.primarySlides) && issue.primarySlides.length > 0) {
+          adminDraftSlides = JSON.parse(JSON.stringify(issue.primarySlides));
+          setAdminResolutionMode(true);
+        } else {
+          adminDraftSlides = [];
+          setAdminResolutionMode(false);
+        }
       }
 
       function renderAdminIssueList() {
         if (!adminIssueListEl) return;
+        const q = adminFilterText.trim().toLowerCase();
+        const visible = q
+          ? liveIssues.filter(
+              (i) =>
+                i.title.toLowerCase().includes(q) ||
+                i.number.includes(q) ||
+                (i.primaryShortcuts || []).join(" ").toLowerCase().includes(q)
+            )
+          : liveIssues;
+
         if (adminIssueCountEl) adminIssueCountEl.textContent = String(liveIssues.length);
-        adminIssueListEl.innerHTML = liveIssues
+        adminIssueListEl.innerHTML = visible
           .map((issue) => {
             const isEditing = issue.id === adminEditingId;
+            const scBadges = (issue.primaryShortcuts || [])
+              .map(
+                (sc) => `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-semibold ${
+                  isEditing ? "bg-[#16A34A] text-white" : "bg-[#DCFCE7] text-[#15803D]"
+                }">${escapeHtml(sc)}</span>
+              `
+              )
+              .join("");
+
             return `
               <button
                 type="button"
                 data-admin-id="${issue.id}"
-                class="admin-issue-item w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ${
+                class="admin-issue-item w-full text-left p-3.5 rounded-2xl border transition flex items-start justify-between gap-2.5 ${
                   isEditing
-                    ? "bg-[#111111] text-white border-[#111111]"
+                    ? "bg-[#111111] text-white border-[#111111] shadow-xs"
                     : "bg-white hover:bg-[#F9FAF9] text-[#111111] border-[#E2E4E3]"
                 }"
               >
                 <div class="min-w-0 flex-1">
-                  <span class="text-[11px] font-mono-code font-bold ${
-                    isEditing ? "text-[#A3E635]" : "text-[#16A34A]"
-                  }">#${issue.number}</span>
-                  <p class="text-xs font-bold leading-snug truncate mt-0.5">${escapeHtml(issue.title)}</p>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="text-xs font-mono-code font-bold ${
+                      isEditing ? "text-[#A3E635]" : "text-[#8A908C]"
+                    }">#${issue.number}</span>
+                    ${scBadges}
+                  </div>
+                  <p class="text-xs sm:text-sm font-bold leading-snug">${escapeHtml(issue.title)}</p>
                 </div>
                 <span class="text-[10px] font-medium shrink-0 ${
                   isEditing ? "text-[#A3A8A5]" : "text-[#8A908C]"
@@ -2605,16 +2905,18 @@
         });
       }
 
+      if (adminSearchInput) {
+        adminSearchInput.addEventListener("input", (e) => {
+          adminFilterText = e.target.value;
+          renderAdminIssueList();
+        });
+      }
+
       if (openAdminBtn) {
         openAdminBtn.addEventListener("click", openAdminPanel);
       }
       if (closeAdminBtn) {
         closeAdminBtn.addEventListener("click", closeAdminPanel);
-      }
-      if (adminModal) {
-        adminModal.addEventListener("click", (e) => {
-          if (e.target === adminModal) closeAdminPanel();
-        });
       }
       if (adminNewBtn) {
         adminNewBtn.addEventListener("click", () => {
@@ -2646,11 +2948,22 @@
             .map((s) => s.trim())
             .filter(Boolean);
           const altShortcutRaw = document.getElementById("form-alt-shortcut").value.trim();
-          const steps = document
-            .getElementById("form-steps")
-            .value.split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean);
+
+          let finalSteps = [];
+          let finalSlides = undefined;
+
+          if (adminUseSlidesMode) {
+            syncDraftSlidesFromDom();
+            finalSlides = adminDraftSlides.filter((s) => s.steps.length > 0);
+            finalSteps = finalSlides.flatMap((s) => s.steps);
+          } else {
+            finalSteps = document
+              .getElementById("form-steps")
+              .value.split("\n")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          }
+
           const altSolutionRaw = document.getElementById("form-alt-solution").value.trim();
           const rootCause = document.getElementById("form-root-cause").value.trim();
           const escalation = document.getElementById("form-escalation").value.trim();
@@ -2661,7 +2974,7 @@
             .map((s) => s.trim())
             .filter(Boolean);
 
-          if (!title || !steps.length) {
+          if (!title || !finalSteps.length) {
             showToast("Title and at least 1 step are required");
             return;
           }
@@ -2677,11 +2990,8 @@
                 categoryLabel: CATEGORY_MAP[category] || "Links & Browser",
                 primaryShortcuts,
                 altShortcut: altShortcutRaw || null,
-                steps,
-                primarySlides:
-                  existing.primarySlides && existing.id === 1 && steps.length === existing.steps.length
-                    ? existing.primarySlides
-                    : undefined,
+                steps: finalSteps,
+                primarySlides: finalSlides,
                 altSolution: altSolutionRaw || null,
                 rootCause,
                 escalation,
@@ -2690,7 +3000,8 @@
                 visualKey: customImages.length ? undefined : existing.visualKey
               };
             }
-            showToast("Issue updated in draft");
+            if (adminFormHeading) adminFormHeading.textContent = title;
+            showToast("Changes saved to draft");
           } else {
             const nextId = liveIssues.length + 1;
             const newIssue = {
@@ -2701,7 +3012,8 @@
               title,
               primaryShortcuts,
               altShortcut: altShortcutRaw || null,
-              steps,
+              steps: finalSteps,
+              primarySlides: finalSlides,
               altSolution: altSolutionRaw || null,
               rootCause,
               escalation,
@@ -2710,6 +3022,9 @@
             };
             liveIssues.push(newIssue);
             adminEditingId = nextId;
+            if (adminFormBadge) adminFormBadge.textContent = `#${String(nextId).padStart(2, "0")}`;
+            if (adminFormHeading) adminFormHeading.textContent = title;
+            if (adminDeleteBtn) adminDeleteBtn.classList.remove("hidden");
             showToast("New issue added to draft");
           }
 
@@ -3045,8 +3360,6 @@
         } else if (e.key === "Escape") {
           if (visualZoomModal && !visualZoomModal.classList.contains("hidden")) {
             visualZoomModal.classList.add("hidden");
-          } else if (adminModal && !adminModal.classList.contains("hidden")) {
-            closeAdminPanel();
           } else if (sopModal && !sopModal.classList.contains("hidden")) {
             sopModal.classList.add("hidden");
           } else if (window.innerWidth < 1024) {
