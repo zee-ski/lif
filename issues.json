@@ -472,28 +472,5 @@
     ],
     "altSolution": null,
     "escalation": "If everything in CRM is already active and configured properly yet the member still does not receive messages, fill the Link & Bug issue form."
-  },
-  {
-    "id": 23,
-    "number": "23",
-    "category": "links",
-    "categoryLabel": "Links & Browser",
-    "title": "Testing",
-    "primaryShortcuts": [
-      "/testing"
-    ],
-    "altShortcut": "/App",
-    "steps": [
-      "Testing",
-      "tesing",
-      "tesing"
-    ],
-    "altSolution": null,
-    "rootCause": "",
-    "escalation": "Testing",
-    "keywords": "",
-    "customImages": [
-      "images/issue-23-testing.png"
-    ]
   }
 ]
