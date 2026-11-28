@@ -36,14 +36,21 @@
         background-color: var(--bg-canvas);
         color: var(--ink-black);
         font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
         overflow-x: hidden;
+      }
+
+      svg {
+        shape-rendering: geometricPrecision;
       }
 
       .font-mono-code {
         font-family: "JetBrains Mono", monospace;
       }
 
-      /* Logo-only Black -> Green Loading Splash */
+      /* Crisp Logo-Only Black -> Green Loading Splash */
       #splash-screen {
         position: fixed;
         inset: 0;
@@ -52,7 +59,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+        will-change: opacity;
+        transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.4s ease;
       }
 
       #splash-screen.splash-hidden {
@@ -67,11 +75,14 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        transform: translateZ(0);
       }
 
       #splash-leaf-svg {
-        width: 78px;
-        height: 78px;
+        width: 80px;
+        height: 80px;
+        display: block;
+        backface-visibility: hidden;
         animation: logoScalePop 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
 
@@ -128,13 +139,12 @@
 
       @keyframes logoScalePop {
         0% {
-          transform: scale(0.82) rotate(-6deg);
-        }
-        65% {
-          transform: scale(1.06) rotate(0deg);
+          opacity: 0;
+          transform: translate3d(0, 6px, 0);
         }
         100% {
-          transform: scale(1) rotate(0deg);
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
         }
       }
 
@@ -170,8 +180,7 @@
           position: fixed;
           inset: 0;
           z-index: 60;
-          background-color: rgba(17, 17, 17, 0.55);
-          backdrop-filter: blur(4px);
+          background-color: rgba(17, 17, 17, 0.62);
           display: flex;
           align-items: flex-end;
           justify-content: center;
@@ -185,7 +194,8 @@
           max-height: 90vh;
           overflow-y: auto;
           border-radius: 28px;
-          animation: slideUpSheet 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          backface-visibility: hidden;
+          animation: slideUpSheet 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       }
 
@@ -201,11 +211,11 @@
       @keyframes slideUpSheet {
         from {
           opacity: 0;
-          transform: translateY(24px) scale(0.98);
+          transform: translate3d(0, 20px, 0);
         }
         to {
           opacity: 1;
-          transform: translateY(0) scale(1);
+          transform: translate3d(0, 0, 0);
         }
       }
     </style>
@@ -480,7 +490,7 @@
 
     <!-- Floating Circular Bottom Dock -->
     <div class="fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
-      <div class="pointer-events-auto inline-flex items-center gap-2 p-2 rounded-full bg-white/95 backdrop-blur-md border border-[#E2E4E3] shadow-lg">
+      <div class="pointer-events-auto inline-flex items-center gap-2 p-2 rounded-full bg-white border border-[#E2E4E3] shadow-lg">
         <button
           id="dock-search-btn"
           type="button"
@@ -540,7 +550,7 @@
     <!-- Agent SOP & Shortcut Directory Modal -->
     <div
       id="sop-modal"
-      class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+      class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
     >
       <div class="bg-white w-full max-w-2xl max-h-[86vh] overflow-y-auto custom-scroll rounded-[28px] p-6 sm:p-7 border border-[#E2E4E3] shadow-2xl">
         <div class="flex items-center justify-between pb-4 border-b border-[#EAEAEA]">
@@ -599,498 +609,824 @@
       </div>
     </div>
 
+    <!-- Visual Reference Zoom Modal -->
+    <div
+      id="visual-zoom-modal"
+      class="hidden fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-4"
+    >
+      <div class="bg-white w-full max-w-md rounded-[28px] p-5 border border-[#E2E4E3] shadow-2xl">
+        <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#EAEAEA]">
+          <div>
+            <span id="visual-zoom-title" class="block text-xs font-extrabold uppercase tracking-wider text-[#111111]">
+              Error Screen Reference
+            </span>
+            <span id="visual-zoom-caption" class="block text-[11px] text-[#5E6460] mt-0.5"></span>
+          </div>
+          <button
+            id="close-visual-zoom-btn"
+            type="button"
+            class="w-8 h-8 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center font-bold shrink-0 transition"
+          >
+            ×
+          </button>
+        </div>
+        <div id="visual-zoom-body" class="flex flex-col items-center"></div>
+        <!-- Multi-Screenshot Carousel Controls -->
+        <div id="visual-zoom-nav" class="hidden mt-4 pt-3 border-t border-[#EAEAEA] flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="visual-prev-btn"
+            class="px-3.5 py-1.5 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] text-xs font-semibold transition"
+          >
+            ← Previous
+          </button>
+          <span id="visual-zoom-counter" class="text-xs font-mono-code font-bold text-[#111111]">
+            1 / 2
+          </span>
+          <button
+            type="button"
+            id="visual-next-btn"
+            class="px-3.5 py-1.5 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] text-xs font-semibold transition"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
+      const VISUAL_MOCKUPS = {
+        site_cant_reach: [
+          {
+            title: "Error Screen — This Site Can't Be Reached",
+            caption: "Chrome Android browser DNS / cache failure screen",
+            imgSrc: "images/issue-01-site-cant-be-reached.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#E2E4E3] bg-white overflow-hidden shadow-xs font-sans">
+                <div class="bg-[#F1F3F4] px-3 py-2 flex items-center gap-2 border-b border-[#E2E4E3]">
+                  <svg class="w-3.5 h-3.5 text-[#5F6368] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                  <div class="flex-1 bg-white rounded-full px-2.5 py-0.5 text-[10px] text-[#5F6368] flex items-center gap-1 truncate border border-[#E2E4E3]">
+                    <span class="text-[9px]">ⓘ</span>
+                    <span class="truncate">habuild.in/session</span>
+                  </div>
+                  <span class="w-4 h-4 rounded border border-[#5F6368] text-[9px] font-bold text-[#5F6368] flex items-center justify-center">2</span>
+                  <span class="text-xs font-bold text-[#5F6368]">⋮</span>
+                </div>
+                <div class="p-5 text-left">
+                  <svg class="w-9 h-10 mb-3 text-[#5F6368]" viewBox="0 0 36 42" fill="none">
+                    <path d="M4 2H24L32 10V38C32 39.1 31.1 40 30 40H4C2.9 40 2 39.1 2 38V4C2 2.9 2.9 2 4 2Z" stroke="currentColor" stroke-width="2.2"/>
+                    <path d="M23 2V11H32" stroke="currentColor" stroke-width="2.2"/>
+                    <circle cx="12" cy="19" r="1.6" fill="currentColor"/>
+                    <circle cx="22" cy="19" r="1.6" fill="currentColor"/>
+                    <path d="M11 29C13 26.5 21 26.5 23 29" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                  <p class="text-[15px] font-medium text-[#202124] leading-snug">This site can’t be reached</p>
+                  <p class="text-[11px] text-[#5F6368] mt-1.5 leading-relaxed"><strong class="text-[#202124] font-semibold">habuild.in</strong>’s server IP address could not be found.</p>
+                  <ul class="text-[10px] text-[#5F6368] mt-2 space-y-0.5 list-disc list-inside">
+                    <li>Try running Windows Network Diagnostics.</li>
+                  </ul>
+                  <p class="text-[10px] font-mono-code text-[#80868B] mt-2.5">DNS_PROBE_FINISHED_NXDOMAIN</p>
+                  <div class="mt-4 inline-block px-4 py-1.5 rounded-full bg-[#1A73E8] text-white text-[11px] font-medium">Reload</div>
+                </div>
+              </div>
+            `
+          }
+        ],
+        website_unavailable: [
+          {
+            title: "Error Screen — Website Unavailable",
+            caption: "Mobile carrier / ISP DNS mismatch block screen",
+            imgSrc: "images/issue-02-website-unavailable.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#E2E4E3] bg-white overflow-hidden shadow-xs font-sans">
+                <div class="bg-[#F1F3F4] px-3 py-2 flex items-center gap-2 border-b border-[#E2E4E3]">
+                  <span class="text-[10px] text-[#5F6368]">🔒</span>
+                  <div class="flex-1 bg-white rounded-full px-2.5 py-0.5 text-[10px] text-[#5F6368] truncate">live.habuild.in</div>
+                  <span class="text-xs font-bold text-[#5F6368]">⋮</span>
+                </div>
+                <div class="p-6 text-center">
+                  <div class="w-12 h-12 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] mx-auto flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                  </div>
+                  <p class="text-sm font-bold text-[#111111]">Website Unavailable</p>
+                  <p class="text-[11px] text-[#5E6460] mt-1.5 leading-relaxed">The requested website could not be reached due to a DNS configuration mismatch.</p>
+                  <div class="mt-4 p-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-left">
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-[#5E6460]">Required Private DNS</p>
+                    <p class="text-xs font-mono-code font-bold text-[#16A34A] mt-0.5">dns.google</p>
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ],
+        restricted_mode: [
+          {
+            title: "Screenshot 1 — YouTube Video Unavailable Error",
+            caption: "YouTube mobile player lock screen when Restricted Mode is active",
+            imgSrc: "images/issue-03-restricted-mode-1.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#2A2D2B] bg-[#0F0F0F] text-white overflow-hidden shadow-xs font-sans">
+                <div class="aspect-video bg-[#181818] flex flex-col items-center justify-center p-4 text-center relative">
+                  <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center mb-2">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>
+                  </div>
+                  <p class="text-xs font-semibold text-white leading-snug">This video isn’t available for your account</p>
+                  <p class="text-[10px] text-[#AAAAAA] mt-1">Restricted Mode has hidden this video.</p>
+                </div>
+              </div>
+            `
+          },
+          {
+            title: "Screenshot 2 — Toggle OFF Restricted Mode in Settings",
+            caption: "YouTube App → Profile Picture → Settings → General → Restricted Mode OFF",
+            imgSrc: "images/issue-03-restricted-mode-2.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#2A2D2B] bg-[#181818] text-white overflow-hidden shadow-xs font-sans">
+                <div class="px-3.5 py-2.5 border-b border-white/10 flex items-center gap-2 text-[11px] font-bold">
+                  <span>←</span>
+                  <span>General</span>
+                </div>
+                <div class="p-4 space-y-3 text-left">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-xs font-semibold text-white">Restricted Mode</p>
+                      <p class="text-[10px] text-[#AAAAAA] mt-0.5">This helps hide potentially mature videos.</p>
+                    </div>
+                    <div class="w-9 h-5 rounded-full bg-[#3F3F3F] p-0.5 flex items-center shrink-0">
+                      <span class="w-4 h-4 rounded-full bg-[#AAAAAA] block"></span>
+                    </div>
+                  </div>
+                  <div class="px-2.5 py-1.5 rounded-lg bg-[#16A34A]/20 border border-[#16A34A] text-[10px] font-semibold text-[#A3E635]">
+                    Ensure this toggle is switched OFF
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ],
+        client_side_error: [
+          {
+            title: "Error Screen — Application Error (Client-Side Exception)",
+            caption: "Chrome WebView client-side exception on Bonus & Poster links",
+            imgSrc: "images/issue-04-client-side-error.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#E2E4E3] bg-white overflow-hidden shadow-xs font-sans">
+                <div class="bg-[#F1F3F4] px-3 py-1.5 flex items-center gap-2 border-b border-[#E2E4E3]">
+                  <span class="text-[10px] text-[#5F6368]">🔒</span>
+                  <div class="flex-1 bg-white rounded-full px-2.5 py-0.5 text-[10px] text-[#5F6368] truncate">habuild.in/bonus</div>
+                </div>
+                <div class="px-5 py-7 text-center">
+                  <p class="text-xs font-semibold text-[#111111] leading-relaxed">
+                    Application error: a client-side exception has occurred (see the browser console for more information).
+                  </p>
+                  <div class="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F8F7] border border-[#E2E4E3] text-[10px] font-medium text-[#5E6460]">
+                    <span>Chrome Storage → Clear Data</span>
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ],
+        mi_player: [
+          {
+            title: "Visual Reference — Mi Video Player App Info",
+            caption: "Settings → Apps → Manage Apps → Mi Video Player → Uninstall / Disable",
+            imgSrc: "images/issue-05-mi-player.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#E2E4E3] bg-white overflow-hidden shadow-xs font-sans">
+                <div class="px-3.5 py-2.5 border-b border-[#F0F1F0] flex items-center gap-2 text-[11px] font-bold text-[#111111]">
+                  <span>←</span>
+                  <span>App info</span>
+                </div>
+                <div class="p-4 flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FF6900] to-[#FF3B30] text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                  <div class="text-left">
+                    <p class="text-xs font-bold text-[#111111]">Mi Video Player</p>
+                    <p class="text-[10px] text-[#5E6460]">System video handler • Xiaomi / Redmi</p>
+                  </div>
+                </div>
+                <div class="px-3.5 py-2.5 bg-[#F7F8F7] border-t border-[#EAEAEA] grid grid-cols-3 gap-1.5 text-center text-[10px] font-semibold">
+                  <div class="py-1.5 rounded-lg bg-white border border-[#E2E4E3] text-[#5E6460]">Force stop</div>
+                  <div class="py-1.5 rounded-lg bg-[#16A34A] text-white">Uninstall / Disable</div>
+                  <div class="py-1.5 rounded-lg bg-white border border-[#E2E4E3] text-[#5E6460]">Clear data</div>
+                </div>
+              </div>
+            `
+          }
+        ],
+        buffering_ref: [
+          {
+            title: "Buffering Reference — YouTube Player Loading Spinner",
+            caption: "Stream stalled mid-playback due to network drop or stale cache",
+            imgSrc: "images/issue-06-buffering.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#2A2D2B] bg-[#0F0F0F] text-white overflow-hidden shadow-xs font-sans">
+                <div class="aspect-video bg-[#181818] flex flex-col items-center justify-center p-4 text-center relative">
+                  <div class="w-9 h-9 rounded-full border-[3px] border-white/25 border-t-white animate-spin mb-2.5"></div>
+                  <p class="text-[11px] font-medium text-[#E5E5E5]">Buffering...</p>
+                  <div class="absolute bottom-0 inset-x-0 h-1 bg-white/20">
+                    <div class="w-1/3 h-full bg-[#FF0000]"></div>
+                  </div>
+                </div>
+                <div class="px-3.5 py-2 bg-[#1F1F1F] flex items-center justify-between text-[10px] text-[#AAAAAA]">
+                  <span>LIVE • Habuild Yoga</span>
+                  <span class="text-[#A3E635] font-semibold">Toggle Airplane Mode (5s)</span>
+                </div>
+              </div>
+            `
+          }
+        ],
+        cast_option: [
+          {
+            title: "Screenshot 1 — In-App Browser (Cast Icon Missing)",
+            caption: "Tap the Three Dots (⋮) in the top-right corner of the browser",
+            imgSrc: "images/issue-11-cast-option-1.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#E2E4E3] bg-white overflow-hidden shadow-xs font-sans">
+                <div class="bg-[#111111] text-white px-3.5 py-2.5 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-[#A3A8A5]">×</span>
+                    <span class="text-[11px] font-medium truncate">m.youtube.com/watch...</span>
+                  </div>
+                  <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white font-bold text-xs flex items-center justify-center">⋮</span>
+                </div>
+                <div class="p-6 text-center bg-[#F7F8F7]">
+                  <p class="text-xs font-bold text-[#111111]">Step 1: Tap Three Dots (⋮)</p>
+                  <p class="text-[11px] text-[#5E6460] mt-1">Located at the top-right corner when opened in browser.</p>
+                </div>
+              </div>
+            `
+          },
+          {
+            title: "Screenshot 2 — Select 'Open App' from Menu",
+            caption: "Choose 'Open App' / 'Open in App' to switch to YouTube",
+            imgSrc: "images/issue-11-cast-option-2.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#E2E4E3] bg-white overflow-hidden shadow-xs font-sans">
+                <div class="p-3.5 bg-[#F2F2F2] flex justify-end">
+                  <div class="w-48 rounded-xl bg-white border border-[#E2E4E3] shadow-md p-1.5 space-y-1 text-[11px]">
+                    <div class="px-2.5 py-1 text-[#5E6460]">Share</div>
+                    <div class="px-2.5 py-1.5 rounded-lg bg-[#DCFCE7] border border-[#16A34A] text-[#15803D] font-bold flex items-center justify-between">
+                      <span>Open App</span>
+                      <span class="text-xs">↗</span>
+                    </div>
+                    <div class="px-2.5 py-1 text-[#5E6460]">Copy link</div>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            title: "Screenshot 3 — Cast Icon Visible in YouTube App",
+            caption: "Once inside the native YouTube app, tap the Cast icon at the top",
+            imgSrc: "images/issue-11-cast-option-3.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#2A2D2B] bg-[#0F0F0F] text-white overflow-hidden shadow-xs font-sans">
+                <div class="px-3.5 py-2.5 bg-[#181818] flex items-center justify-between border-b border-white/10">
+                  <span class="text-[11px] font-bold text-white">YouTube App</span>
+                  <span class="px-2 py-1 rounded-lg bg-[#16A34A] text-white text-[10px] font-bold flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg>
+                    <span>Cast</span>
+                  </span>
+                </div>
+                <div class="p-5 text-center">
+                  <p class="text-xs font-semibold text-[#A3E635]">Cast Option Now Visible</p>
+                  <p class="text-[10px] text-[#AAAAAA] mt-1">Select your Smart TV / Chromecast device to cast.</p>
+                </div>
+              </div>
+            `
+          }
+        ],
+        app_url_unavailable: [
+          {
+            title: "App Visual Reference — URL Not Available",
+            caption: "Habuild App screen when outdated app fails to fetch session URL",
+            imgSrc: "images/issue-13-app-url-unavailable.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border border-[#E2E4E3] bg-white overflow-hidden shadow-xs font-sans">
+                <div class="bg-[#16A34A] text-white px-4 py-2.5 flex items-center justify-between">
+                  <span class="text-xs font-extrabold tracking-tight">HABUILD</span>
+                  <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">v1.15.0 (Old)</span>
+                </div>
+                <div class="p-5 text-center">
+                  <div class="w-10 h-10 rounded-full bg-[#FEF2F2] text-[#DC2626] mx-auto flex items-center justify-center font-bold text-base mb-2.5">!</div>
+                  <p class="text-sm font-extrabold text-[#111111]">URL Not Available</p>
+                  <p class="text-[11px] text-[#5E6460] mt-1">Unable to fetch session URL. Fixed in <strong class="text-[#111111]">v1.16.0+</strong> (Latest: v1.29.0).</p>
+                  <div class="mt-3.5 inline-block px-4 py-1.5 rounded-full bg-[#16A34A] text-white text-[11px] font-semibold">Update / Reinstall App</div>
+                </div>
+              </div>
+            `
+          }
+        ],
+        tv_network_error: [
+          {
+            title: "Reference — TV App Login Page Network Error",
+            caption: "Habuild Smart TV App login screen error state",
+            imgSrc: "images/issue-16-tv-network-error.png",
+            html: `
+              <div class="w-full max-w-[300px] mx-auto rounded-2xl border-2 border-[#2A2D2B] bg-[#111111] text-white overflow-hidden shadow-xs font-sans">
+                <div class="aspect-video bg-[#181A19] flex flex-col items-center justify-center p-4 text-center">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-semibold text-[#A3E635] mb-2">Habuild TV App • Login</span>
+                  <p class="text-xs font-bold text-white">Network Error</p>
+                  <p class="text-[10px] text-[#A3A8A5] mt-1 leading-snug">Unable to connect to server. Check TV Wi-Fi or reinstall TV App.</p>
+                  <div class="mt-3 px-3 py-1 rounded bg-white text-[#111111] text-[10px] font-bold">Retry</div>
+                </div>
+                <div class="h-1.5 bg-[#2A2D2B] w-16 mx-auto rounded-t"></div>
+              </div>
+            `
+          }
+        ]
+      };
+
       const ISSUES = [
         {
           id: 1,
-          num: "01",
+          number: "01",
           category: "links",
           categoryLabel: "Links & Browser",
           title: '"This Site Can\'t Be Reached" / Link Not Opening',
           primaryShortcuts: ["/DNS", "/Clear cache", "/Site issue"],
           altShortcut: "/App",
-          memberPhrases: "Link not opening, this site cannot be reached, no connection but internet is working",
+          visualKey: "site_cant_reach",
+          keywords: "dns_probe_finished_nxdomain server ip chrome tabs cache clear data site issue",
           rootCause:
-            "DNS resolution failure, network routing mismatch, or corrupted pre-stored browser cache preventing the device from reaching the server.",
-          slides: [
+            "DNS resolution failure or corrupted pre-stored browser cache preventing the device from locating the server.",
+          primarySlides: [
             {
-              id: "dns",
-              label: "1. /DNS (1–3 Tabs)",
-              badge: "/DNS",
-              subtitle: "Steps to Fix — Private DNS Configuration",
+              tabLabel: "Option 1: /DNS",
+              shortcutBadge: "/DNS",
+              subtitle: "Use when 1–3 browser tabs are open",
               steps: [
-                "Open Settings.",
+                "Open Settings on your phone.",
                 "Tap Connections.",
                 "Tap More connection settings.",
                 "Tap Private DNS.",
                 "Select Private DNS provider hostname.",
                 "In the box, type exactly: dns.google",
-                "Tap Save."
+                "Tap Save and reopen the session link."
               ]
             },
             {
-              id: "cache",
-              label: "2. /Clear cache & /Site issue",
-              badge: "/Clear cache / /Site issue",
-              subtitle: "Clear Cache & Cookies (Android Chrome & iPhone Safari)",
-              groups: [
-                {
-                  heading: "Steps to Clear Cache & Cookies in Chrome (Android)",
-                  steps: [
-                    "Open the Chrome app on your Android phone/tablet.",
-                    "Tap on the three dots (⋮) at the top right corner.",
-                    "Click on Delete browsing data.",
-                    "Select the time range as All time instead of last 15 minutes.",
-                    "Tap on Clear data."
-                  ]
-                },
-                {
-                  heading: "Clear Safari Browser Cache (iPhone / iPad)",
-                  note: "This will remove browsing history, cookies, and cache from Safari.",
-                  steps: [
-                    "Go to Settings.",
-                    "Scroll down and tap Safari.",
-                    "Tap Clear History and Website Data.",
-                    "Confirm by tapping Clear History and Data."
-                  ]
-                }
+              tabLabel: "Option 2: /Clear cache & /Site issue",
+              shortcutBadge: "/Clear cache / /Site issue",
+              subtitle: "Use when 3+ tabs are open or cached data is stuck",
+              steps: [
+                "Chrome (Android): Open Chrome → tap Three Dots (⋮) at top right → Delete browsing data → set Time range to All time → tap Clear data.",
+                "Safari (iPhone): Go to Settings → scroll down and tap Safari → tap Clear History and Website Data → confirm Clear History and Data."
               ]
             }
           ],
           steps: [
-            "Open Settings → Connections → More connection settings → Private DNS → Private DNS provider hostname → type dns.google → Tap Save.",
-            "Android Chrome: Open Chrome → Tap three dots (⋮) → Delete browsing data → Select All time → Tap Clear data.",
-            "iPhone Safari: Go to Settings → Safari → Clear History and Website Data → Confirm Clear History and Data."
+            "For 1–3 tabs (/DNS): Settings → Connections → More connection settings → Private DNS → Private DNS provider hostname → type dns.google → Save.",
+            "For 3+ tabs (/Clear cache): Chrome (⋮) → Delete browsing data → All time → Clear data (or iPhone Settings → Safari → Clear History and Website Data)."
           ],
           altSolution:
-            "Use /App: Share the Habuild App download link so the member bypasses the browser completely and joins directly in the native app.",
+            "If the member is not tech-savvy or gets frustrated with manual DNS/cache configuration, share the Habuild App download link (/App) so they bypass the browser completely.",
           escalation:
-            "If the link fails on both Wi-Fi and Mobile Data after DNS and cache clearing, fill out the Link & Bug escalation form with a screenshot."
+            "If the issue persists on both Wi-Fi and mobile data after trying DNS, cache clear, and the Habuild App, capture a screenshot and escalate via the Link & Bug form using /link specialist."
         },
         {
           id: 2,
-          num: "02",
+          number: "02",
           category: "links",
           categoryLabel: "Links & Browser",
           title: "Website Unavailable",
           primaryShortcuts: ["/DNS"],
           altShortcut: "/App",
-          memberPhrases: "Website unavailable error when clicking any Habuild session or dashboard link",
+          visualKey: "website_unavailable",
+          keywords: "website unavailable location dns mismatch connections private dns",
           rootCause:
-            "DNS setting mismatch with respect to the member's location or ISP blocking default DNS resolution.",
+            "DNS setting mismatch with respect to the member's network or geographic location on any Habuild link.",
           steps: [
-            "Open device Settings and tap Connections.",
-            "Tap More connection settings, then select Private DNS.",
-            "Choose Private DNS provider hostname.",
-            "Type exactly: dns.google and tap Save, then reopen the link."
+            "Open Settings on your device.",
+            "Tap Connections.",
+            "Tap More connection settings.",
+            "Tap Private DNS.",
+            "Select Private DNS provider hostname.",
+            "In the box, type exactly: dns.google",
+            "Tap Save and retry the session link."
           ],
           altSolution:
-            "Use /App: If the member is not tech-savvy or frustrated with manual DNS steps, share the Habuild App link directly.",
+            "Share the Habuild App download link (/App) so the session launches directly inside the native YouTube player instead of the mobile browser.",
           escalation:
-            "If the website remains unavailable after setting dns.google and switching networks, capture a screenshot and escalate to the Link & Bug team."
+            "If Private DNS cannot be saved (e.g., restricted carrier/office Wi-Fi) and the Habuild App also fails, attach a screenshot and escalate via the Link & Bug form."
         },
         {
           id: 3,
-          num: "03",
+          number: "03",
           category: "links",
           categoryLabel: "Links & Browser",
           title: 'YouTube Restricted Mode / "This Video Isn\'t Available for Your Account"',
           primaryShortcuts: ["/Restricted Mode"],
-          altShortcut: "",
-          memberPhrases: "Video unavailable, restricted mode has hidden comments or video, video isn't available for your account",
+          altShortcut: null,
+          visualKey: "restricted_mode",
+          keywords: "restricted mode youtube video isnt available for your account general settings",
           rootCause:
-            "Restricted Mode is enabled inside the member's YouTube app or Google account (common on work/school profiles). Sharing alternate links will NOT bypass this.",
+            "Restricted Mode is turned ON inside the member's YouTube app or Google account. Sharing alternate links will NOT bypass this setting.",
           steps: [
-            "Open the YouTube mobile app and tap your Profile Picture (top-right or bottom-right).",
-            "Tap Settings, then open General.",
-            "Toggle Restricted Mode OFF.",
-            "Return to WhatsApp/App and tap the session link again."
+            "Open the YouTube app on your phone.",
+            "Tap your Profile Picture in the top-right corner.",
+            "Tap Settings.",
+            "Tap General.",
+            "Toggle OFF Restricted Mode and reopen the session link."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "Do NOT share alternate links for Restricted Mode. If Restricted Mode is confirmed OFF and the video still fails, take a screenshot and escalate to the Link & Bug team."
+            "Do NOT share alternate links. If Restricted Mode is locked by a work/school account or stays greyed out, ask the member to switch to a personal Gmail account or escalate with a screenshot to the Link & Bug team."
         },
         {
           id: 4,
-          num: "04",
+          number: "04",
           category: "links",
           categoryLabel: "Links & Browser",
           title: "Client-Side Error (Bonus, Poster & Digital Maa-stery Links)",
           primaryShortcuts: ["/Application error"],
-          altShortcut: "",
-          memberPhrases: "Application error: a client-side exception has occurred while loading page",
+          altShortcut: null,
+          visualKey: "client_side_error",
+          keywords: "application error client side exception bonus link poster digital maa-stery chrome clear data",
           rootCause:
-            "Outdated Chrome WebView/browser engine or stale local storage data conflicting with interactive Bonus, Poster, or Digital Maa-stery pages.",
+            "Corrupted Chrome app storage or an outdated Chrome WebView version when opening Bonus, Poster, or Digital Maa-stery links.",
           steps: [
-            "Open device Settings → App Management (or Apps) → find and open Chrome.",
-            "Tap Storage Management (or Storage) → tap Clear Data.",
-            "Open Google Play Store and update the Chrome app to the latest version.",
-            "Open Chrome, sign in with your email, and re-link the account before opening the link."
+            "Open Settings on your device.",
+            "Go to App Management (or Apps).",
+            "Find and open Chrome.",
+            "Tap Storage Management (or Storage).",
+            "Tap Clear Data.",
+            "Update the Chrome app from the Google Play Store.",
+            "Open Chrome, log in using your email, and link the account again."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "If the client-side exception persists after updating Chrome and clearing data, capture the full error screenshot and escalate to the Link & Bug team."
+            "If the client-side exception reappears after clearing Chrome data and updating Chrome, capture the error screen and escalate via the Link & Bug form."
         },
         {
           id: 5,
-          num: "05",
+          number: "05",
           category: "links",
           categoryLabel: "Links & Browser",
           title: "Session Opening in Mi Video Player (Xiaomi / Redmi / Poco)",
           primaryShortcuts: ["/MI issue"],
-          altShortcut: "/App",
-          memberPhrases: "Link opens in Mi Video app instead of YouTube, video won't play on Redmi/Xiaomi phone",
+          altShortcut: null,
+          visualKey: "mi_player",
+          keywords: "mi video player xiaomi redmi poco default video handler override youtube",
           rootCause:
-            "Mi/Xiaomi MIUI & HyperOS devices have a built-in Mi Video Player set as the default link handler, intercepting YouTube URLs.",
+            "Mi/Xiaomi devices include a built-in Mi Video Player that intercepts and overrides standard YouTube session links.",
           steps: [
-            "Open Settings on the Xiaomi/Redmi/Poco device.",
+            "Open Settings on your device.",
             "Scroll down and tap Apps → Manage Apps.",
-            "Search for 'Mi Video Player' in the search bar and tap it.",
-            "Tap Uninstall or Disable (confirm if prompted), then reopen the session link so it launches in YouTube."
+            "Search for 'Mi Video Player' in the search bar.",
+            "Tap on Mi Video Player from the results.",
+            "Tap Uninstall OR Disable and confirm if prompted.",
+            "Open the session link again—it will now open directly in YouTube."
           ],
-          altSolution:
-            "Use /App: Have the member launch the session directly from the Habuild App so it routes straight to YouTube.",
+          altSolution: null,
           escalation:
-            "If the issue persists after disabling Mi Video Player, escalate immediately to the Link & Bug team with a screenshot."
+            "If the link still opens in Mi Browser/Mi Video after disabling it, escalate immediately with the device model and screenshot to the Link & Bug team."
         },
         {
           id: 6,
-          num: "06",
+          number: "06",
           category: "links",
           categoryLabel: "Links & Browser",
           title: "Buffering / Video Not Loading",
           primaryShortcuts: ["/buffering"],
-          altShortcut: "/Clear cache",
-          memberPhrases: "Video keeps buffering, spinning wheel, slow loading, poor video quality",
+          altShortcut: null,
+          visualKey: "buffering_ref",
+          keywords: "buffering video not loading slow network airplane mode youtube cache",
           rootCause:
-            "Unstable internet bandwidth, temporary network congestion, or cached stream fragments in the YouTube app.",
+            "Unstable internet bandwidth, temporary network drop, or stale YouTube app cache.",
           steps: [
-            "Quick fixes first: Restart the device, toggle Airplane Mode ON for 5 seconds then OFF, or switch between Wi-Fi and Mobile Data.",
-            "If buffering continues: Go to Settings → Apps → YouTube → Storage → Clear Cache.",
-            "Check the Play Store / App Store for a YouTube update, install it, and rejoin the session."
+            "Quick Fix 1: Restart your device.",
+            "Quick Fix 2: Toggle Airplane Mode ON, wait 5 seconds, then turn it OFF.",
+            "Quick Fix 3: Switch between Wi-Fi and Mobile Data.",
+            "If still buffering: Go to Settings → Apps → YouTube → Storage → Clear Cache.",
+            "Check for a YouTube update in the Play Store, update it, and rejoin the session."
           ],
-          altSolution:
-            "Use /Clear cache on YouTube or lower the stream resolution inside the YouTube player gear icon (e.g., 480p).",
+          altSolution: null,
           escalation:
-            "Verify network speed first; if buffering continues across stable networks, capture a screenshot and escalate to the Link & Bug team."
+            "If buffering continues on a verified high-speed connection across multiple devices, log the issue on the Link & Bug form with a screenshot."
         },
         {
           id: 7,
-          num: "07",
+          number: "07",
           category: "links",
           categoryLabel: "Links & Browser",
           title: "Black, White, or Blank Screen",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Black screen, white screen, blank page after clicking the link",
+          altShortcut: null,
+          keywords: "black screen white screen blank screen loading stuck",
           rootCause:
-            "Session link rendering stall, network packet drop, or device WebView/browser freeze during stream initialization.",
+            "Browser rendering stall or interrupted stream handshake when opening the personal session link.",
           steps: [
             "Share the open link with the member.",
             "Ask the member to switch the network (Wi-Fi ↔ Mobile Data), restart the device, and try again."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "If the member reports that they are still getting a black, white, or blank screen, fill the Link Issue form and escalate it to the Link & Bug team."
+            "If member reports that they are still getting a black, white, or blank screen, fill the Link Issue form and escalate it to the Link & Bug team."
         },
         {
           id: 8,
-          num: "08",
+          number: "08",
           category: "links",
           categoryLabel: "Links & Browser",
-          title: "Safari Can't Open the Page (iPhone / iPad / iOS)",
+          title: "Safari Can't Open the Page (iOS / iPhone)",
           primaryShortcuts: ["/default browser"],
-          altShortcut: "/App",
-          memberPhrases: "Safari cannot open the page because it could not connect to the server on iPhone",
+          altShortcut: null,
+          keywords: "safari iphone ios couldnt connect server default browser whitelist",
           rootCause:
-            "iOS Safari Private Relay, strict Wi-Fi firewall filtering, or default browser routing conflict.",
+            "iOS Safari strict tracking/DNS filtering or Wi-Fi router blocking the redirect.",
           steps: [
-            "Share the /default browser troubleshooting steps and ask the member to whitelist the Habuild link.",
-            "Ask them to switch from Wi-Fi to Mobile Data (this resolves most iOS Safari blocks).",
-            "If it only fails on home Wi-Fi, ask them to check with their Wi-Fi provider or disable iCloud Private Relay temporarily."
+            "Share the /default browser steps so the link opens cleanly in Safari or Chrome on iOS.",
+            "Ask the member to switch from Wi-Fi to mobile data.",
+            "If it only fails on Wi-Fi, ask them to whitelist the link or check with their Wi-Fi provider."
           ],
-          altSolution:
-            "Use /App: Have the iOS member join directly through the Habuild App on the App Store, or share the International link if they are abroad.",
+          altSolution: null,
           escalation:
-            "Escalate with a screenshot to the Link & Bug team if both mobile data and the Habuild App fail."
+            "If the page fails on both iOS mobile data and Wi-Fi, collect a screenshot and escalate via the Link & Bug form."
         },
         {
           id: 9,
-          num: "09",
+          number: "09",
           category: "links",
           categoryLabel: "Links & Browser",
           title: "Recording or Live Session Not Showing",
           primaryShortcuts: ["/open link", "/YE - 24 hours access", "/SE - 24 hours access"],
-          altShortcut: "/App",
-          memberPhrases: "Live session not showing, only yesterday's video or default screen appears",
+          altShortcut: null,
+          keywords: "recording rec=true session not live strong everyday yoga everyday 24 hours access",
           rootCause:
-            "Cached session URL pointing to an inactive stream or timezone/DST schedule delay.",
+            "Live stream redirect lag or expired session link cache.",
           steps: [
-            "Share the /open link, or share /YE - 24 hours access or /SE - 24 hours access (both are ?rec=true links) so the member can access the session.",
+            "Share the /open link if the live session is not loading.",
+            "Share /YE - 24 hours access or /SE - 24 hours access (both are ?rec=true recording links) according to the member's batch.",
             "Ask the member to switch networks and refresh the page."
           ],
-          altSolution:
-            "Use /App: Open the Habuild App directly to access the active daily session card.",
+          altSolution: null,
           escalation:
-            "If only recordings are running when a live class should be active, use /link specialist, submit the Link & Bug form with a screenshot, and inform the member."
+            "If only recordings play during a scheduled live window or both ?rec=true links fail, use /link specialist and submit the Link & Bug form."
         },
         {
           id: 10,
-          num: "10",
+          number: "10",
           category: "links",
           categoryLabel: "Links & Browser",
-          title: "General Link Failure (First-Time & Open Link Escalation)",
+          title: "Personal Link Failing / General Link Escalation",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Personal link broken, link not opening",
+          altShortcut: null,
+          keywords: "personal link failing open link specialist escalation form",
           rootCause:
-            "Tokenized personal link mismatch or ISP-level block requiring an open fallback URL.",
+            "Token mismatch or browser redirect failure on the member's personal session URL.",
           steps: [
-            "Ask for a screenshot if not already shared.",
-            "Share the open link with the member so they can join directly."
+            "Ask for a screenshot of the exact error screen if not already shared.",
+            "Share the open link directly with the member so they can join the session without delay."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "If the open link also fails, use /link specialist and fill out the Link & Bug escalation form with the screenshot and steps already attempted."
+            "If the open link also fails, use /link specialist, fill out the escalation form with the screenshot attached, and escalate to the Link & Bug team."
         },
         {
           id: 11,
-          num: "11",
+          number: "11",
           category: "app",
           categoryLabel: "App & TV",
-          title: "Cast Option Not Visible on Phone",
+          title: "Cast Option Not Visible",
           primaryShortcuts: ["/Cast icon issue"],
-          altShortcut: "/App",
-          memberPhrases: "Cast icon missing, cannot cast yoga session to smart TV from phone",
+          altShortcut: null,
+          visualKey: "cast_option",
+          keywords: "cast icon missing chromecast tv browser open app three dots",
           rootCause:
-            "The session opened inside an in-app browser (WhatsApp/Chrome) rather than the native YouTube app. The Cast icon only appears inside the YouTube app.",
+            "The session opened inside an in-app mobile browser instead of the native YouTube app. The Cast icon only appears inside the YouTube app. (Do NOT share Clear Cache or DNS steps.)",
           steps: [
             "Open the session link in your mobile browser.",
-            "Tap the Three Dots (⋮) in the top-right corner of the screen.",
+            "Tap the Three Dots (⋮) in the top-right corner.",
             "Select 'Open App' (or 'Open in App') from the menu.",
-            "Once the session opens inside the native YouTube app, the Cast icon will appear at the top."
+            "Once the session opens inside the native YouTube app, the Cast icon will be visible."
           ],
-          altSolution:
-            "Use /App: Join via the Habuild App (which opens directly in native YouTube) or use the Habuild TV App on supported Smart TVs.",
+          altSolution: null,
           escalation:
-            "Do NOT share Clear Cache or DNS steps. If the Cast icon still does not appear inside the native YouTube app, escalate with a screenshot to the Link & Bug team."
+            "Do NOT share DNS or Clear Cache steps. If the YouTube app is installed and updated yet the Cast button still does not detect the TV, check that both phone and TV are on the same Wi-Fi and escalate if needed."
         },
         {
           id: 12,
-          num: "12",
+          number: "12",
           category: "app",
           categoryLabel: "App & TV",
           title: "Habuild App: Crashes, Join Button Missing, or Stuck on Yesterday's Session",
-          primaryShortcuts: ["/App"],
-          altShortcut: "",
-          memberPhrases: "Join button not working in app, app crashing, stuck on yesterday's class",
+          primaryShortcuts: [],
+          altShortcut: null,
+          keywords: "habuild app crash join now button stuck yesterday session update",
           rootCause:
-            "Outdated Habuild App build or stale local app cache preventing daily session refresh.",
+            "Outdated Habuild App build or cached session state from the previous day.",
           steps: [
-            "Ask the member to update the Habuild App to the latest version from the Google Play Store or Apple App Store.",
-            "Ask the member to switch their network (Wi-Fi ↔ Mobile Data) and restart their device.",
-            "Share /personal link or /open link or ?rec=true link according to the member so they can attend today's session."
+            "Ask the member to update the Habuild App to the latest version from the Play Store / App Store.",
+            "Ask the member to switch the network (Wi-Fi ↔ Mobile Data) and restart their device.",
+            "Share /personal link, /open link, or the ?rec=true link according to the member so they can attend today's session."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "If the app crash or missing Join button persists on the latest version, capture a screenshot and escalate to the Link & Bug team."
+            "If the crash or missing Join button reproduces on the latest app version after restarting, note the device OS and app version and escalate on the Link & Bug form."
         },
         {
           id: 13,
-          num: "13",
+          number: "13",
           category: "app",
           categoryLabel: "App & TV",
-          title: 'App Error: "URL Not Available"',
+          title: 'App: "URL Not Available"',
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Habuild app shows URL Not Available when tapping Join",
+          altShortcut: null,
+          visualKey: "app_url_unavailable",
+          keywords: "url not available app version 1.16.0 1.29.0 reinstall update",
           rootCause:
-            "Backend failed to fetch the member's session URL on older app versions (resolved in v1.16.0+; latest v1.29.0).",
+            "App unable to fetch the member's session URL from the backend on older app versions (resolved in v1.16.0+; latest v1.29.0). Do NOT share Clear Cache steps.",
           steps: [
             "Option 1: Ask the member to update the Habuild App from the Play Store / App Store.",
-            "Option 2: If updating does not resolve it, uninstall the Habuild App completely and reinstall it fresh from the store."
+            "Option 2: If updating does not resolve it, completely uninstall the Habuild App and reinstall it fresh from the Play Store / App Store."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "Do NOT share Clear Cache steps. If 'URL Not Available' persists on the latest reinstalled app version, capture a screenshot and escalate to the Link & Bug team."
+            "Do NOT share Clear Cache steps. If 'URL Not Available' persists after a fresh reinstall on the latest version, capture a screenshot and escalate to the Link & Bug team."
         },
         {
           id: 14,
-          num: "14",
+          number: "14",
           category: "app",
           categoryLabel: "App & TV",
           title: "App: Step Count Shows 0 or Low",
           primaryShortcuts: ["/walk feature", "/walk daily"],
-          altShortcut: "",
-          memberPhrases: "Steps not counting in Habuild app, step tracker stuck at zero",
+          altShortcut: null,
+          keywords: "steps step count 0 low walk health connect sync",
           rootCause:
-            "Missing Health Connect / Google Fit permissions or expecting real-time sync instead of periodic background sync.",
+            "Health Connect read permissions are disabled or the member is expecting real-time step syncing.",
           steps: [
-            "Ask the member to verify that Health Connect has permission enabled to read step data for the Habuild App.",
-            "Inform the member that step counts sync every 15 minutes to 1 hour, not in real time."
+            "Share the /walk feature and /walk daily guide with the member.",
+            "Verify that Health Connect has permission enabled to read step data.",
+            "Inform the member that step data syncs every 15 minutes to 1 hour, not in real time."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "Escalate with a screenshot of Health Connect permissions to the Link & Bug team if steps remain at 0 after 2 hours."
+            "If Health Connect permissions are active and steps remain at 0 for more than 24 hours, log the issue on the Link & Bug form with a screenshot."
         },
         {
           id: 15,
-          num: "15",
+          number: "15",
           category: "app",
           categoryLabel: "App & TV",
           title: "App: Water Reminders Not Working / Save Button Missing",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Not getting water reminders, Save button disappeared on water reminder screen",
+          altShortcut: null,
+          keywords: "water reminder notification save button missing weekly frequency",
           rootCause:
-            "Device notification permissions disabled, or selecting more than 5 weekly options hiding the Save button in the UI (WhatsApp water reminders were also paused).",
+            "Device notifications disabled for Habuild, or selecting more than 5 weekly reminders hides the Save button in the UI.",
           steps: [
-            "Check that notifications are enabled for the Habuild App in phone Settings.",
-            "If the Save button is missing, adjust the weekly frequency options (selecting 5 or fewer options restores the Save button).",
-            "Advise using in-app water reminders since WhatsApp water notifications are paused."
+            "Check that Habuild App notifications are enabled in phone settings.",
+            "If the Save button is missing, reduce the weekly reminder frequency options (selecting more than 5 times a week can hide the Save button)."
           ],
           altSolution:
-            "Update the Habuild App to the latest build and re-save the reminder schedule.",
+            "Advise the member to rely on in-app water reminders directly, as WhatsApp water notifications were paused.",
           escalation:
-            "Log a ticket in the Link & Bug form with a screenshot if the Save button remains hidden with standard reminder intervals."
+            "If the Save button stays hidden even with fewer than 5 reminders selected on the latest app version, report it on the Link & Bug form."
         },
         {
           id: 16,
-          num: "16",
+          number: "16",
           category: "app",
           categoryLabel: "App & TV",
-          title: "TV App: Network Error on Login Page",
+          title: "TV App: Network Error in Login Page",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Network error on TV app login page, TV app not logging in",
+          altShortcut: null,
+          visualKey: "tv_network_error",
+          keywords: "tv app network error login page samsung lg android tv fire stick",
           rootCause:
-            "Unstable internet connection on the Smart TV or corrupted local TV app session data.",
+            "Unstable TV Wi-Fi connection, corrupted TV app cache, or unsupported Smart TV platform.",
           steps: [
-            "Always ask for the TV brand name first before troubleshooting.",
-            "Check Internet: Ensure both the TV and mobile device have a stable internet connection.",
-            "Reinstall App: Uninstall and reinstall the Habuild TV app and clear cache if possible."
+            "Ask for the TV brand name first: the native TV app is supported on most Samsung TVs, select LG TVs, and Android TV / Fire TV Stick.",
+            "Check Internet: Ensure both the Smart TV and mobile phone have a stable internet connection.",
+            "Reinstall App: Clear cache if available, then uninstall and reinstall the Habuild TV App."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "If the login network error persists on a supported TV model after reinstalling, capture a photo of the TV screen and escalate to the Link & Bug team."
+            "If the Login Page Network Error persists on a supported TV after reinstalling, capture a photo of the TV screen and escalate to the Link & Bug team."
         },
         {
           id: 17,
-          num: "17",
+          number: "17",
           category: "app",
           categoryLabel: "App & TV",
-          title: "Smart TV App Not Available / Casting & AirPlay Glitches",
+          title: "Smart TV App Compatibility & AirPlay White Screen",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Habuild TV app not available on LG/Samsung TV or old Fire Stick, AirPlay white screen",
+          altShortcut: null,
+          keywords: "airplay white screen glitch samsung tv app lg tv unsupported cast",
           rootCause:
-            "Native Habuild TV App is supported on most Samsung TVs, select LG TVs, and Android TV / Fire TV Stick—unsupported models require casting from mobile/browser.",
+            "Certain older Smart TV / LG models do not support the native TV app, or iOS AirPlay mirroring encounters a white-screen glitch.",
           steps: [
-            "Ask for the TV brand name first to confirm whether the native TV app is supported.",
-            "For unsupported Samsung/LG models, older Fire Sticks, or AirPlay white-screen glitches: Inform the member clearly and ask them to cast the session from their mobile phone or browser to the TV instead (or use the Samsung TV app if AirPlay glitches)."
+            "For unsupported Samsung/LG models, advise the member to cast sessions from their mobile phone or browser to the TV.",
+            "If AirPlay glitches or shows a white screen, suggest using the native Samsung TV app instead."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "If casting from the mobile YouTube app fails on a compatible Smart TV, capture a photo/screenshot and escalate to the Link & Bug team."
+            "If casting and the Samsung TV app both fail on a compatible model, capture a photo of the screen and escalate to the Link & Bug team."
         },
         {
           id: 18,
-          num: "18",
+          number: "18",
           category: "account",
           categoryLabel: "Account & Bot",
           title: 'Login & OTP Problems / "Unable to Connect to Server"',
-          primaryShortcuts: ["/App"],
-          altShortcut: "",
-          memberPhrases: "OTP not received, invalid OTP, unable to connect to server on login",
+          primaryShortcuts: [],
+          altShortcut: null,
+          keywords: "login otp sign in country code email login timezone abroad server",
           rootCause:
-            "Wrong country code selected, SMS carrier delay (especially for international members), or outdated app version.",
+            "Incorrect country code selection, carrier SMS delay, or time-zone mismatch for international members using an Indian number.",
           steps: [
-            "Ask the member to verify the correct country code is selected and ensure they are on their own mobile network.",
-            "Offer Email Login if the SMS OTP fails to arrive or says incorrect.",
-            "For members abroad using an Indian number, check that the time-zone toggle is enabled for their account.",
-            "If 'Unable to connect to server' appears, check internet stability and update the app before retrying."
+            "Ask the member to select the correct country code and use their own mobile network.",
+            "Offer Email Login if the SMS OTP does not arrive or shows incorrect.",
+            "For members abroad using an Indian number, ensure the time-zone toggle is enabled.",
+            "For 'Unable to connect to server', check internet stability, update the app, and retry."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "Escalate to the Link & Bug team with the registered phone number, country code, and error screenshot if both SMS and Email login fail."
+            "If both mobile OTP and email login fail on an active membership, capture the error screenshot and escalate via the Link & Bug form."
         },
         {
           id: 19,
-          num: "19",
+          number: "19",
           category: "account",
           categoryLabel: "Account & Bot",
           title: "Attendance Not Marked / Tracker Missing",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Attended full class today but attendance not marked, streak missing",
+          altShortcut: null,
+          keywords: "attendance not marked tracker missing dm form sunday saturday timezone",
           rootCause:
-            "CRM-to-app sync lag, Sunday-to-Saturday tracker layout confusion, IST midnight rollover for international members, or joining via a redirect link.",
+            "App-to-CRM sync delay, Sunday-to-Saturday tracker confusion, IST calendar day shift for international members, or joining via an uncounted redirect link.",
           steps: [
-            "Check CRM first—attendance may already be updated in CRM and simply lagging in the app.",
-            "Explain the Sunday-to-Saturday tracker layout if a day appears misread, or account for IST calendar day shifts for late-night international attendees.",
-            "Verify they joined through their personal/app link rather than an untracked redirect link.",
+            "Check CRM first—attendance may already be logged in CRM and simply lagging in the app.",
+            "Explain the Sunday-to-Saturday tracker layout or IST calendar day shift for members attending late-night classes abroad.",
+            "Verify how they joined (joining via certain redirect links can fail to record attendance).",
             "To mark attendance manually, submit the DM form and confirm with the member."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "Priority escalation to the Link & Bug team if a member joins daily and attendance fails repeatedly—investigate the root tracking link issue, not just the single day."
+            "Priority Escalation: If a member joins daily and attendance repeatedly fails to mark, escalate on the Link & Bug form so the root tracking cause is fixed."
         },
         {
           id: 20,
-          num: "20",
+          number: "20",
           category: "account",
           categoryLabel: "Account & Bot",
-          title: "Beetu (Bot) Wrong Reply or Failed Action",
+          title: "Beetu (Bot) Gave a Wrong Reply or Failed Action",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Bot sent wrong payment link, bot said subscription paused but it's still active",
+          altShortcut: null,
+          keywords: "beetu bot tara issue wrong payment link upgrade pause subscription",
           rootCause:
-            "Bot intent mismatch (e.g., sending a personal payment link instead of an upgrade link, or confirming a pause without triggering the CRM action).",
+            "Bot intent mismatch (e.g., sending personal payment link instead of upgrade link, claiming a pause succeeded without pausing, or failing to verify payment).",
           steps: [
-            "Resolve the member's request manually first (send the correct upgrade link, apply the subscription pause in CRM, or verify payment).",
-            "Take a screenshot of the bot's incorrect reply and fill the Link & Bug form with 'Tara issue' selected in the category."
+            "Resolve the member's request manually first (send the correct upgrade link, pause the subscription, or confirm payment).",
+            "Capture a screenshot of the bot's incorrect reply and fill the Link & Bug form with 'Tara issue' selected in the category."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "Always capture a screenshot of the wrong bot reply and submit the Link & Bug form under the 'Tara issue' category."
+            "Always log the bot screenshot in the Link & Bug form under the 'Tara issue' category so the bot team can retrain the intent."
         },
         {
           id: 21,
-          num: "21",
+          number: "21",
           category: "account",
           categoryLabel: "Account & Bot",
           title: "Template Reminders & Subscription Days Mismatch",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Receiving duplicate WhatsApp messages, remaining days count is wrong",
+          altShortcut: null,
+          keywords: "duplicate reminders missing reminders subscription days dm request",
           rootCause:
-            "WATI template queue duplication or CRM subscription day calculation lag.",
+            "Automated CRM reminder queue duplication or miscalculated remaining subscription days.",
           steps: [
-            "For duplicate reminders: Collect the member's registered number and message screenshots, then forward to the Link & Bug team.",
-            "For wrong remaining subscription days: Submit a DM request to add the missing days and confirm with the member once updated."
+            "For duplicate or missing template reminders, collect the member's registered number and message examples and forward them to the Link & Bug team.",
+            "For wrong remaining subscription days, submit a DM request to add the missing days and confirm with the member once updated."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "Escalate duplicate template logs with screenshots to the Link & Bug team (log feature suggestions under System Feedback & Ideas)."
+            "If subscription days fail to update after the DM request or duplicate reminders persist, escalate on the Link & Bug form."
         },
         {
           id: 22,
-          num: "22",
+          number: "22",
           category: "account",
           categoryLabel: "Account & Bot",
           title: "Free / Paid Member Not Receiving Reminder / Attendance / Poster",
           primaryShortcuts: [],
-          altShortcut: "",
-          memberPhrases: "Not receiving daily WhatsApp reminders, attendance message, or poster",
+          altShortcut: null,
+          keywords: "free paid member not receiving reminder attendance poster notification status crm",
           rootCause:
-            "Member's notification status turned OFF or inactive in the Free Member or Paid Program Member section in CRM.",
+            "The member's notification status is turned OFF or inactive in the Free Member or Paid Program Member section of CRM.",
           steps: [
-            "Check both the Free Member and Paid Program Member sections in CRM to verify whether the member's notification status is ON / Active.",
-            "If the member's notification status is OFF or inactive, turn it ON / set it to Active, and inform the member that they will start receiving messages from tomorrow onwards."
+            "Check both the Free Member and Paid Program Member sections in CRM to verify whether the member's notification status is ON / active.",
+            "If the member's notification status is OFF or inactive, turn it ON / active.",
+            "Inform the member that they will start receiving reminders, attendance, and posters from tomorrow onwards."
           ],
-          altSolution: "",
+          altSolution: null,
           escalation:
-            "If the member's notification status in CRM is already ON and Active but they are still not receiving reminders, attendance, or posters, fill out the Link & Bug issue form."
+            "If everything in CRM is already active and configured properly yet the member still does not receive messages, fill the Link & Bug issue form."
         }
       ];
 
@@ -1099,6 +1435,8 @@
       let searchQuery = "";
       let selectedIssueId = window.innerWidth >= 1024 ? 1 : null;
       let activeSlideIndex = 0;
+      let activeVisualKey = null;
+      let activeVisualIndex = 0;
 
       // DOM References
       const searchInput = document.getElementById("search-input");
@@ -1109,34 +1447,68 @@
       const resultsLabelEl = document.getElementById("results-label");
       const searchSpeedEl = document.getElementById("search-speed");
       const detailWrapper = document.getElementById("detail-wrapper");
-      const detailContent = document.getElementById("detail-content");
-      const catPills = document.querySelectorAll(".cat-pill");
-      const quickChips = document.querySelectorAll(".quick-chip");
-      const sopModal = document.getElementById("sop-modal");
-      const sopShortcutsGrid = document.getElementById("sop-shortcuts-grid");
+      const detailContentEl = document.getElementById("detail-content");
       const toastEl = document.getElementById("toast");
       const toastMsgEl = document.getElementById("toast-msg");
 
-      function isMobileViewport() {
-        return window.innerWidth < 1024;
+      // Splash Screen Dismissal
+      function hideSplashScreen() {
+        const splash = document.getElementById("splash-screen");
+        if (!splash) return;
+        splash.classList.add("splash-hidden");
+        setTimeout(() => {
+          splash.style.display = "none";
+        }, 450);
       }
 
-      function showToast(message) {
+      function replaySplashScreen() {
+        const splash = document.getElementById("splash-screen");
+        const svg = document.getElementById("splash-leaf-svg");
+        if (!splash || !svg) return;
+        splash.style.display = "flex";
+        splash.classList.remove("splash-hidden");
+        const clone = svg.cloneNode(true);
+        svg.parentNode.replaceChild(clone, svg);
+        setTimeout(hideSplashScreen, 1350);
+      }
+
+      function showToast(msg) {
         if (!toastEl || !toastMsgEl) return;
-        toastMsgEl.textContent = message;
+        toastMsgEl.textContent = msg;
         toastEl.classList.remove("opacity-0", "-translate-y-2");
         toastEl.classList.add("opacity-100", "translate-y-0");
         clearTimeout(window.__toastTimer);
         window.__toastTimer = setTimeout(() => {
           toastEl.classList.add("opacity-0", "-translate-y-2");
           toastEl.classList.remove("opacity-100", "translate-y-0");
-        }, 2200);
+        }, 2100);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function highlightText(text, query) {
+        const safe = escapeHtml(text);
+        if (!query || !query.trim()) return safe;
+        const tokens = query
+          .trim()
+          .split(/\s+/)
+          .filter((t) => t.length > 1 || t.startsWith("/"))
+          .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        if (!tokens.length) return safe;
+        const regex = new RegExp(`(${tokens.join("|")})`, "gi");
+        return safe.replace(regex, '<mark class="hl">$1</mark>');
       }
 
       function copyTextToClipboard(text, label = "Copied to clipboard") {
         const textarea = document.createElement("textarea");
         textarea.value = text;
-        textarea.setAttribute("readonly", "");
         textarea.style.position = "fixed";
         textarea.style.opacity = "0";
         document.body.appendChild(textarea);
@@ -1144,394 +1516,339 @@
         try {
           document.execCommand("copy");
           showToast(label);
-        } catch (err) {
+        } catch (e) {
           showToast("Unable to copy");
         }
         document.body.removeChild(textarea);
       }
 
-      function escapeRegex(str) {
-        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      }
-
-      function highlightText(text, query) {
-        if (!query || !query.trim()) return text;
-        const tokens = query
-          .trim()
-          .split(/\s+/)
-          .filter((t) => t.length > 0)
-          .map(escapeRegex);
-        if (!tokens.length) return text;
-        const regex = new RegExp(`(${tokens.join("|")})`, "gi");
-        return text.replace(regex, '<mark class="hl">$1</mark>');
-      }
-
       function getFilteredIssues() {
-        const t0 = performance.now();
         const q = searchQuery.trim().toLowerCase();
-        const tokens = q.split(/\s+/).filter(Boolean);
+        const tokens = q ? q.split(/\s+/) : [];
 
-        const scored = ISSUES.filter((item) => {
-          if (activeCategory !== "all" && item.category !== activeCategory) return false;
-          if (!tokens.length) return true;
+        return ISSUES.map((issue) => {
+          if (activeCategory !== "all" && issue.category !== activeCategory) {
+            return null;
+          }
+          if (!tokens.length) {
+            return { issue, score: 1 };
+          }
 
-          const haystack = [
-            item.num,
-            item.title,
-            item.categoryLabel,
-            item.primaryShortcuts.join(" "),
-            item.altShortcut,
-            item.memberPhrases,
-            item.rootCause,
-            item.steps.join(" "),
-            item.altSolution,
-            item.escalation
+          const titleLow = issue.title.toLowerCase();
+          const allShortcutsLow = [
+            ...(issue.primaryShortcuts || []),
+            issue.altShortcut || ""
           ]
             .join(" ")
             .toLowerCase();
+          const slidesLow = (issue.primarySlides || [])
+            .map((s) => `${s.tabLabel} ${s.steps.join(" ")}`)
+            .join(" ")
+            .toLowerCase();
+          const bodyLow = `${issue.keywords} ${issue.rootCause} ${issue.steps.join(" ")} ${slidesLow} ${
+            issue.altSolution || ""
+          } ${issue.escalation}`.toLowerCase();
 
-          return tokens.every((tok) => haystack.includes(tok));
-        }).map((item) => {
-          if (!tokens.length) return { item, score: 0 };
           let score = 0;
-          const titleLow = item.title.toLowerCase();
-          const shortcutLow = (item.primaryShortcuts.join(" ") + " " + item.altShortcut).toLowerCase();
-
-          tokens.forEach((tok) => {
-            if (shortcutLow.includes(tok)) score += 10;
-            if (titleLow.includes(tok)) score += 6;
-            if (item.memberPhrases.toLowerCase().includes(tok)) score += 3;
-          });
-          return { item, score };
-        });
-
-        if (tokens.length) {
-          scored.sort((a, b) => b.score - a.score || a.item.id - b.item.id);
-        }
-
-        const elapsed = Math.max(0.1, performance.now() - t0).toFixed(1);
-        if (searchSpeedEl) searchSpeedEl.textContent = `${elapsed} ms`;
-        return scored.map((entry) => entry.item);
+          for (const tok of tokens) {
+            let matched = false;
+            if (allShortcutsLow.includes(tok)) {
+              score += 12;
+              matched = true;
+            }
+            if (titleLow.includes(tok)) {
+              score += 8;
+              matched = true;
+            }
+            if (bodyLow.includes(tok)) {
+              score += 3;
+              matched = true;
+            }
+            if (!matched) return null;
+          }
+          return { issue, score };
+        })
+          .filter(Boolean)
+          .sort((a, b) => b.score - a.score || a.issue.id - b.issue.id)
+          .map((item) => item.issue);
       }
 
       function syncCategoryPills() {
-        catPills.forEach((btn) => {
+        document.querySelectorAll(".cat-pill").forEach((btn) => {
           const isActive = btn.dataset.cat === activeCategory;
           if (isActive) {
             btn.classList.add("bg-[#111111]", "text-white", "shadow-xs");
-            btn.classList.remove("text-[#5E6460]", "hover:text-[#111111]", "bg-transparent");
+            btn.classList.remove("text-[#5E6460]", "hover:text-[#111111]");
           } else {
             btn.classList.remove("bg-[#111111]", "text-white", "shadow-xs");
-            btn.classList.add("text-[#5E6460]", "hover:text-[#111111]", "bg-transparent");
+            btn.classList.add("text-[#5E6460]", "hover:text-[#111111]");
           }
         });
       }
 
-      function syncQuickChips() {
-        quickChips.forEach((chip) => {
-          const isMatch = searchQuery.trim().toLowerCase() === chip.dataset.quick.toLowerCase();
-          if (isMatch) {
-            chip.classList.add("bg-[#16A34A]", "text-white", "border-[#16A34A]");
-            chip.classList.remove("bg-white", "text-[#111111]", "border-[#E2E4E3]");
+      function renderVisualMedia(ref, isZoomed = false) {
+        if (!ref.imgSrc) return ref.html || "";
+        const heightClass = isZoomed ? "max-h-[62vh]" : "max-h-[260px]";
+        return `
+          <div class="w-full flex flex-col items-center">
+            <img
+              src="${escapeHtml(ref.imgSrc)}"
+              alt="${escapeHtml(ref.title)}"
+              class="w-auto ${heightClass} max-w-full rounded-2xl border border-[#E2E4E3] object-contain shadow-xs"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            <div class="hidden w-full">
+              ${ref.html || ""}
+            </div>
+          </div>
+        `;
+      }
+
+      function openVisualModal(visualKey, startIndex = 0) {
+        const items = VISUAL_MOCKUPS[visualKey];
+        if (!items || !items.length) return;
+        activeVisualKey = visualKey;
+        activeVisualIndex = startIndex;
+        renderVisualModalContent();
+        const modal = document.getElementById("visual-zoom-modal");
+        if (modal) modal.classList.remove("hidden");
+      }
+
+      function renderVisualModalContent() {
+        const items = VISUAL_MOCKUPS[activeVisualKey];
+        if (!items || !items.length) return;
+        const current = items[activeVisualIndex] || items[0];
+        const titleEl = document.getElementById("visual-zoom-title");
+        const captionEl = document.getElementById("visual-zoom-caption");
+        const bodyEl = document.getElementById("visual-zoom-body");
+        const navEl = document.getElementById("visual-zoom-nav");
+        const counterEl = document.getElementById("visual-zoom-counter");
+
+        if (titleEl) titleEl.textContent = current.title;
+        if (captionEl) captionEl.textContent = current.caption || "";
+        if (bodyEl) bodyEl.innerHTML = renderVisualMedia(current, true);
+
+        if (navEl && counterEl) {
+          if (items.length > 1) {
+            navEl.classList.remove("hidden");
+            counterEl.textContent = `${activeVisualIndex + 1} / ${items.length}`;
           } else {
-            chip.classList.remove("bg-[#16A34A]", "text-white", "border-[#16A34A]");
-            chip.classList.add("bg-white", "text-[#111111]", "border-[#E2E4E3]");
+            navEl.classList.add("hidden");
           }
-        });
+        }
       }
 
-      function openDetailModal() {
-        if (!detailWrapper) return;
-        detailWrapper.classList.remove("hidden");
-        if (isMobileViewport()) {
+      function openDetailModalIfMobile() {
+        if (window.innerWidth < 1024 && detailWrapper) {
+          detailWrapper.classList.remove("hidden");
           detailWrapper.classList.add("mobile-modal-open");
           document.body.style.overflow = "hidden";
-          const panel = document.getElementById("detail-panel");
-          if (panel) panel.scrollTop = 0;
         }
       }
 
       function closeDetailModal() {
         if (!detailWrapper) return;
-        if (isMobileViewport()) {
-          detailWrapper.classList.remove("mobile-modal-open");
+        detailWrapper.classList.remove("mobile-modal-open");
+        if (window.innerWidth < 1024) {
           detailWrapper.classList.add("hidden");
-          document.body.style.overflow = "";
           selectedIssueId = null;
           renderList();
         }
+        document.body.style.overflow = "";
       }
 
       function renderDetail(issue) {
-        if (!detailContent) return;
-        if (!issue) {
-          detailContent.innerHTML = `
-            <div class="py-16 text-center">
-              <p class="text-sm font-semibold text-[#5E6460]">Select an issue from the list to view resolution steps.</p>
-            </div>
-          `;
-          return;
+        if (!issue || !detailContentEl) return;
+
+        const hasSlides = Array.isArray(issue.primarySlides) && issue.primarySlides.length > 0;
+        if (activeSlideIndex >= (hasSlides ? issue.primarySlides.length : 0)) {
+          activeSlideIndex = 0;
         }
 
-        const primaryBadgesHtml = issue.primaryShortcuts
+        const primaryBadgesHtml = (issue.primaryShortcuts || [])
           .map(
             (sc) => `
-              <button
-                type="button"
-                data-copy-shortcut="${sc}"
-                class="copy-sc-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-mono-code font-semibold transition"
-                title="Copy ${sc}"
-              >
-                <span>${highlightText(sc, searchQuery)}</span>
-              </button>
-            `
+            <button
+              type="button"
+              data-shortcut="${escapeHtml(sc)}"
+              title="Click to copy ${escapeHtml(sc)}"
+              class="copy-shortcut-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] hover:bg-[#16A34A] text-[#15803D] hover:text-white text-xs font-mono-code font-semibold transition"
+            >
+              <span>${highlightText(sc, searchQuery)}</span>
+              <span class="opacity-70 text-[10px]">⎘</span>
+            </button>
+          `
           )
           .join("");
 
-        const altBadgeHeaderHtml = issue.altShortcut
-          ? `
-              <button
-                type="button"
-                data-copy-shortcut="${issue.altShortcut}"
-                class="copy-sc-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-dashed border-[#16A34A] bg-[#DCFCE7]/60 hover:bg-[#DCFCE7] text-[#15803D] text-xs font-mono-code font-semibold transition"
-                title="Copy alternate shortcut ${issue.altShortcut}"
-              >
-                <span>alt: ${highlightText(issue.altShortcut, searchQuery)}</span>
-              </button>
-            `
-          : "";
+        const visualItems = issue.visualKey ? VISUAL_MOCKUPS[issue.visualKey] : null;
+        const screenshotBtnHtml =
+          visualItems && visualItems.length > 0
+            ? `
+            <button
+              type="button"
+              data-zoom-visual="${escapeHtml(issue.visualKey)}"
+              class="zoom-visual-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] hover:bg-[#16A34A] text-white text-xs font-semibold shadow-xs active:scale-95 transition shrink-0"
+            >
+              <svg class="w-3.5 h-3.5 text-[#A3E635]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="8.5" cy="9.5" r="1.5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20" />
+              </svg>
+              <span>${visualItems.length > 1 ? `View Screenshots (${visualItems.length})` : "View Screenshot"}</span>
+            </button>
+          `
+            : "";
 
-        // Build Primary Resolution HTML (supports Left/Right Slide Carousel for multi-solution issues like #01)
         let primarySectionHtml = "";
-        if (issue.slides && issue.slides.length > 0) {
-          if (activeSlideIndex >= issue.slides.length) activeSlideIndex = 0;
-          const currentSlide = issue.slides[activeSlideIndex];
-
-          const slideTabsHtml = issue.slides
-            .map(
-              (sl, idx) => `
+        if (hasSlides) {
+          const slideTabsHtml = issue.primarySlides
+            .map((slide, idx) => {
+              const isTabActive = idx === activeSlideIndex;
+              return `
                 <button
                   type="button"
                   data-slide-idx="${idx}"
-                  class="slide-tab-btn flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-center ${
-                    idx === activeSlideIndex
+                  class="slide-tab-btn px-3.5 py-2 rounded-full text-xs font-semibold transition ${
+                    isTabActive
                       ? "bg-[#111111] text-white shadow-xs"
-                      : "bg-[#F2F2F2] text-[#5E6460] hover:text-[#111111]"
+                      : "bg-white text-[#5E6460] border border-[#E2E4E3] hover:text-[#111111]"
                   }"
                 >
-                  ${sl.label}
+                  ${escapeHtml(slide.tabLabel)}
                 </button>
-              `
+              `;
+            })
+            .join("");
+
+          const currentSlide = issue.primarySlides[activeSlideIndex];
+          const slideStepsHtml = currentSlide.steps
+            .map(
+              (step, idx) => `
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  ${idx + 1}
+                </span>
+                <span class="text-sm text-[#111111] leading-relaxed">
+                  ${highlightText(step, searchQuery)}
+                </span>
+              </li>
+            `
             )
             .join("");
 
-          let slideBodyHtml = "";
-          if (currentSlide.steps) {
-            slideBodyHtml = `
-              <p class="text-xs font-bold text-[#16A34A] mb-2.5">${currentSlide.subtitle}</p>
-              <ol class="space-y-2.5">
-                ${currentSlide.steps
-                  .map(
-                    (step, idx) => `
-                      <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#F7F8F7] border border-[#EAEAEA]">
-                        <span class="w-6 h-6 rounded-full bg-[#111111] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                          ${idx + 1}
-                        </span>
-                        <span class="text-sm text-[#111111] leading-relaxed">${highlightText(
-                          step,
-                          searchQuery
-                        )}</span>
-                      </li>
-                    `
-                  )
-                  .join("")}
-              </ol>
-            `;
-          } else if (currentSlide.groups) {
-            slideBodyHtml = `
-              <div class="space-y-4">
-                ${currentSlide.groups
-                  .map(
-                    (grp) => `
-                      <div class="p-4 rounded-2xl bg-[#F7F8F7] border border-[#EAEAEA]">
-                        <h4 class="text-xs sm:text-sm font-extrabold text-[#111111] mb-2.5">${
-                          grp.heading
-                        }</h4>
-                        <ol class="space-y-2">
-                          ${grp.steps
-                            .map(
-                              (step, idx) => `
-                                <li class="flex items-start gap-3 text-sm text-[#111111] leading-relaxed">
-                                  <span class="w-5 h-5 rounded-full bg-[#16A34A] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                                    ${idx + 1}
-                                  </span>
-                                  <span>${highlightText(step, searchQuery)}</span>
-                                </li>
-                              `
-                            )
-                            .join("")}
-                        </ol>
-                        ${
-                          grp.note
-                            ? `<p class="mt-2.5 text-xs font-medium text-[#5E6460]">${grp.note}</p>`
-                            : ""
-                        }
-                      </div>
-                    `
-                  )
-                  .join("")}
-              </div>
-            `;
-          }
-
           primarySectionHtml = `
-            <div class="mt-5">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
-                  Primary Resolution Solutions
-                </h3>
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    id="slide-prev-btn"
-                    aria-label="Previous primary solution"
-                    class="w-7 h-7 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center text-xs font-bold transition"
-                  >
-                    ←
-                  </button>
-                  <button
-                    type="button"
-                    id="slide-next-btn"
-                    aria-label="Next primary solution"
-                    class="w-7 h-7 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center text-xs font-bold transition"
-                  >
-                    →
-                  </button>
-                </div>
-              </div>
-
-              <!-- Slide Switcher -->
-              <div class="flex items-center gap-2 p-1.5 rounded-2xl bg-[#F7F8F7] border border-[#E2E4E3] mb-3.5">
-                ${slideTabsHtml}
-              </div>
-
-              <!-- Active Slide Content -->
-              <div>
-                ${slideBodyHtml}
-              </div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              ${slideTabsHtml}
             </div>
+            <div class="mb-3 px-3.5 py-2 rounded-xl bg-white border border-[#E2E4E3] flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#5E6460]">${escapeHtml(currentSlide.subtitle)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-mono-code font-semibold">
+                ${escapeHtml(currentSlide.shortcutBadge)}
+              </span>
+            </div>
+            <ol class="space-y-3">
+              ${slideStepsHtml}
+            </ol>
           `;
         } else {
           const stepsHtml = issue.steps
             .map(
               (step, idx) => `
-                <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-[#F7F8F7] border border-[#EAEAEA]">
-                  <span class="w-6 h-6 rounded-full bg-[#111111] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    ${idx + 1}
-                  </span>
-                  <span class="text-sm text-[#111111] leading-relaxed">${highlightText(
-                    step,
-                    searchQuery
-                  )}</span>
-                </li>
-              `
+              <li class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  ${idx + 1}
+                </span>
+                <span class="text-sm text-[#111111] leading-relaxed">
+                  ${highlightText(step, searchQuery)}
+                </span>
+              </li>
+            `
             )
             .join("");
 
           primarySectionHtml = `
-            <div class="mt-5">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
-                  Primary Resolution Steps
-                </h3>
-                <span class="text-[11px] font-medium text-[#5E6460]">Follow in order</span>
-              </div>
-              <ol class="space-y-2.5">
-                ${stepsHtml}
-              </ol>
-            </div>
+            <ol class="space-y-3">
+              ${stepsHtml}
+            </ol>
           `;
         }
 
-        const altCardHtml = issue.altSolution
+        const altSectionHtml = issue.altSolution
           ? `
-              <div class="rounded-2xl p-4 sm:p-5 bg-[#DCFCE7]/55 border-2 border-dashed border-[#16A34A]">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
-                      Alternate Solution
-                    </span>
-                    ${
-                      issue.altShortcut
-                        ? `<span class="px-2.5 py-0.5 rounded-full bg-[#16A34A] text-white text-[11px] font-mono-code font-semibold">${highlightText(
-                            issue.altShortcut,
-                            searchQuery
-                          )}</span>`
-                        : ""
-                    }
-                  </div>
-                  <button
-                    type="button"
-                    id="copy-alt-reply-btn"
-                    class="px-3 py-1 rounded-full bg-white hover:bg-[#111111] hover:text-white text-[#111111] border border-[#16A34A]/40 text-xs font-semibold transition"
-                  >
-                    Copy Alternate Reply
-                  </button>
+            <div class="mt-4 rounded-2xl p-4 sm:p-5 bg-[#DCFCE7]/50 border border-dashed border-[#16A34A]">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
+                    Alternate Solution
+                  </span>
+                  ${
+                    issue.altShortcut
+                      ? `
+                      <button
+                        type="button"
+                        data-shortcut="${escapeHtml(issue.altShortcut)}"
+                        class="copy-shortcut-btn px-2.5 py-0.5 rounded-full bg-[#16A34A] text-white text-[11px] font-mono-code font-semibold hover:bg-[#15803D] transition"
+                      >
+                        ${highlightText(issue.altShortcut, searchQuery)} ⎘
+                      </button>
+                    `
+                      : ""
+                  }
                 </div>
-                <p class="text-sm text-[#111111] leading-relaxed">${highlightText(
-                  issue.altSolution,
-                  searchQuery
-                )}</p>
+                <button
+                  id="copy-alt-reply-btn"
+                  type="button"
+                  class="px-3 py-1 rounded-full bg-white border border-[#16A34A]/40 text-[#15803D] hover:bg-[#16A34A] hover:text-white text-xs font-semibold transition"
+                >
+                  Copy Alternate Reply
+                </button>
               </div>
-            `
+              <p class="text-sm text-[#111111] leading-relaxed">
+                ${highlightText(issue.altSolution, searchQuery)}
+              </p>
+            </div>
+          `
           : "";
 
-        detailContent.innerHTML = `
-          <!-- Issue Header -->
+        detailContentEl.innerHTML = `
+          <!-- Header Meta & Full-Width Title -->
           <div class="pb-5 border-b border-[#EAEAEA]">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-[#111111] text-white text-xs font-mono-code font-bold">
-                  #${issue.num}
+                <span class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-xs font-mono-code font-bold">
+                  #${issue.number}
                 </span>
-                <span class="px-3 py-1 rounded-full bg-[#F2F2F2] text-[#5E6460] text-xs font-semibold">
-                  ${issue.categoryLabel}
+                <span class="px-2.5 py-0.5 rounded-full bg-[#F2F2F2] text-[#5E6460] text-xs font-semibold">
+                  ${escapeHtml(issue.categoryLabel)}
                 </span>
                 ${primaryBadgesHtml}
-                ${altBadgeHeaderHtml}
               </div>
+              ${screenshotBtnHtml}
             </div>
-
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111111] leading-snug">
+            <h2 class="w-full text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight leading-snug">
               ${highlightText(issue.title, searchQuery)}
             </h2>
-
-            <div class="mt-4 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                id="copy-member-reply-btn"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold shadow-xs active:scale-95 transition"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <rect x="9" y="9" width="13" height="13" rx="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                <span>Copy Member Solution</span>
-              </button>
-            </div>
           </div>
 
-          <!-- 1. Primary Resolution Steps / Slides -->
-          ${primarySectionHtml}
+          <!-- 1. Primary Resolution Steps -->
+          <div class="mt-5 rounded-2xl p-4 sm:p-5 bg-[#F7F8F7] border border-[#E2E4E3]">
+            <div class="flex items-center justify-between mb-3.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
+                Primary Resolution (Step-by-Step)
+              </span>
+            </div>
+            ${primarySectionHtml}
+          </div>
 
-          <!-- 2. Alternate Solution (If Available) -->
-          ${altCardHtml ? `<div class="mt-5">${altCardHtml}</div>` : ""}
+          <!-- 2. Alternate Solution (If Applicable) -->
+          ${altSectionHtml}
 
           <!-- 3. Root Cause -->
-          <div class="mt-5 rounded-2xl p-4 sm:p-5 bg-[#F7F8F7] border border-[#E2E4E3]">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#5E6460] mb-1.5">
+          <div class="mt-4 rounded-2xl p-4 sm:p-5 bg-white border border-[#E2E4E3]">
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#5E6460] mb-1.5">
               Root Cause
-            </h3>
+            </span>
             <p class="text-sm text-[#111111] leading-relaxed">
               ${highlightText(issue.rootCause, searchQuery)}
             </p>
@@ -1551,6 +1868,13 @@
           </div>
         `;
 
+        // Visual Reference Lightbox Handlers
+        document.querySelectorAll(".zoom-visual-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openVisualModal(btn.dataset.zoomVisual, 0);
+          });
+        });
+
         // Slide Switcher Handlers (for multi-slide primary solutions)
         document.querySelectorAll(".slide-tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -1559,99 +1883,68 @@
           });
         });
 
-        const slidePrevBtn = document.getElementById("slide-prev-btn");
-        const slideNextBtn = document.getElementById("slide-next-btn");
-        if (slidePrevBtn && issue.slides) {
-          slidePrevBtn.addEventListener("click", () => {
-            activeSlideIndex = (activeSlideIndex - 1 + issue.slides.length) % issue.slides.length;
-            renderDetail(issue);
-          });
-        }
-        if (slideNextBtn && issue.slides) {
-          slideNextBtn.addEventListener("click", () => {
-            activeSlideIndex = (activeSlideIndex + 1) % issue.slides.length;
-            renderDetail(issue);
-          });
-        }
-
-        // Attach Copy Handlers
-        const copyMemberBtn = document.getElementById("copy-member-reply-btn");
-        if (copyMemberBtn) {
-          copyMemberBtn.addEventListener("click", () => {
-            let formatted = "";
-            if (issue.slides && issue.slides[activeSlideIndex]) {
-              const sl = issue.slides[activeSlideIndex];
-              if (sl.steps) {
-                formatted = `*${sl.subtitle}*\n\n${sl.steps
-                  .map((s, i) => `${i + 1}. ${s}`)
-                  .join("\n")}`;
-              } else if (sl.groups) {
-                formatted = sl.groups
-                  .map(
-                    (g) =>
-                      `*${g.heading}*\n${g.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}`
-                  )
-                  .join("\n\n");
-              }
-            } else {
-              formatted = `*${issue.title}*\n\n${issue.steps
-                .map((s, i) => `${i + 1}. ${s}`)
-                .join("\n")}`;
-            }
-            copyTextToClipboard(formatted, "Member solution copied");
-          });
-        }
-
+        // Copy Alternate Solution
         const copyAltBtn = document.getElementById("copy-alt-reply-btn");
-        if (copyAltBtn) {
+        if (copyAltBtn && issue.altSolution) {
           copyAltBtn.addEventListener("click", () => {
-            copyTextToClipboard(issue.altSolution, "Alternate solution copied");
+            const formatted = `*Alternate Solution (${issue.title})*\n\n${issue.altSolution}`;
+            copyTextToClipboard(formatted, "Alternate solution copied");
           });
         }
 
-        document.querySelectorAll(".copy-sc-btn").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            const sc = btn.dataset.copyShortcut;
+        // Copy Individual '/' Shortcut
+        detailContentEl.querySelectorAll(".copy-shortcut-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sc = btn.dataset.shortcut;
             copyTextToClipboard(sc, `Copied ${sc}`);
           });
         });
       }
 
       function renderList() {
-        if (!issueListEl) return;
+        const t0 = performance.now();
         const filtered = getFilteredIssues();
+        const elapsed = Math.max(0.1, performance.now() - t0).toFixed(1);
 
+        if (searchSpeedEl) searchSpeedEl.textContent = `${elapsed} ms`;
         if (resultsLabelEl) {
-          resultsLabelEl.textContent = `Showing ${filtered.length} ${
-            filtered.length === 1 ? "issue" : "issues"
-          }`;
+          resultsLabelEl.textContent =
+            filtered.length === 1
+              ? "Showing 1 issue"
+              : `Showing ${filtered.length} issues`;
         }
 
         if (!filtered.length) {
-          issueListEl.innerHTML = "";
+          if (issueListEl) issueListEl.innerHTML = "";
           if (emptyStateEl) emptyStateEl.classList.remove("hidden");
+          if (window.innerWidth >= 1024 && detailContentEl) {
+            detailContentEl.innerHTML = `
+              <div class="py-16 text-center">
+                <p class="text-base font-bold text-[#111111]">No issue selected</p>
+                <p class="text-xs text-[#5E6460] mt-1">Clear or adjust your search query on the left to view solutions.</p>
+              </div>
+            `;
+          }
           return;
         }
 
         if (emptyStateEl) emptyStateEl.classList.add("hidden");
 
-        // On desktop, ensure a valid issue is selected
-        if (!isMobileViewport()) {
-          if (!selectedIssueId || !filtered.some((i) => i.id === selectedIssueId)) {
-            selectedIssueId = filtered[0].id;
-          }
+        if (
+          window.innerWidth >= 1024 &&
+          (!selectedIssueId || !filtered.some((i) => i.id === selectedIssueId))
+        ) {
+          selectedIssueId = filtered[0].id;
+          activeSlideIndex = 0;
         }
 
-        issueListEl.innerHTML = filtered
-          .map((item) => {
-            const isSelected =
-              item.id === selectedIssueId &&
-              (!isMobileViewport() || detailWrapper.classList.contains("mobile-modal-open"));
-
-            const primaryPills = item.primaryShortcuts
-              .map(
-                (sc) => `
+        if (issueListEl) {
+          issueListEl.innerHTML = filtered
+            .map((issue) => {
+              const isSelected = issue.id === selectedIssueId;
+              const primaryBadges = (issue.primaryShortcuts || [])
+                .map(
+                  (sc) => `
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-code font-semibold ${
                     isSelected
                       ? "bg-[#16A34A] text-white"
@@ -1660,153 +1953,136 @@
                     ${highlightText(sc, searchQuery)}
                   </span>
                 `
-              )
-              .join("");
+                )
+                .join("");
 
-            const altPill = item.altShortcut
-              ? `
+              const altBadge = issue.altShortcut
+                ? `
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-code font-medium border border-dashed ${
                     isSelected
-                      ? "border-[#5E6460] text-[#D4D6D5] bg-white/10"
-                      : "border-[#C4C8C5] text-[#5E6460] bg-[#F7F8F7]"
+                      ? "border-white/30 bg-white/10 text-[#A3E635]"
+                      : "border-[#CBD0CD] bg-[#F7F8F7] text-[#5E6460]"
                   }">
-                    alt: ${highlightText(item.altShortcut, searchQuery)}
+                    alt: ${highlightText(issue.altShortcut, searchQuery)}
                   </span>
                 `
-              : "";
+                : "";
 
-            return `
-              <button
-                type="button"
-                data-issue-id="${item.id}"
-                class="issue-card w-full text-left p-4 rounded-2xl border transition-all duration-150 flex items-center justify-between gap-3 ${
-                  isSelected
-                    ? "issue-card-active bg-[#111111] text-white border-[#111111] shadow-sm"
-                    : "bg-[#F9FAFA] hover:bg-white text-[#111111] border-[#E2E4E3] hover:border-[#16A34A]"
-                }"
-              >
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-1.5 mb-2">
-                    <span class="text-xs font-mono-code font-bold ${
-                      isSelected ? "text-[#A3E635]" : "text-[#5E6460]"
-                    }">
-                      #${item.num}
-                    </span>
-                    ${primaryPills}
-                    ${altPill}
+              return `
+                <button
+                  type="button"
+                  data-id="${issue.id}"
+                  class="issue-row w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
+                    isSelected
+                      ? "issue-card-active bg-[#111111] text-white border-[#111111] shadow-sm"
+                      : "bg-white hover:bg-[#F9FAF9] text-[#111111] border-[#E2E4E3]"
+                  }"
+                >
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                      <span class="text-xs font-mono-code font-bold ${
+                        isSelected ? "text-[#A3E635]" : "text-[#8A908C]"
+                      }">
+                        #${issue.number}
+                      </span>
+                      ${primaryBadges}
+                      ${altBadge}
+                    </div>
+                    <p class="text-sm sm:text-[15px] font-bold leading-snug">
+                      ${highlightText(issue.title, searchQuery)}
+                    </p>
                   </div>
-                  <p class="text-sm sm:text-[15px] font-bold leading-snug ${
-                    isSelected ? "text-white" : "text-[#111111]"
-                  }">
-                    ${highlightText(item.title, searchQuery)}
-                  </p>
-                </div>
-                <div class="flex flex-col items-end justify-between self-stretch shrink-0">
-                  <span class="text-[11px] font-medium ${
-                    isSelected ? "text-[#A3A8A5]" : "text-[#7A807C]"
-                  }">
-                    ${item.categoryLabel}
-                  </span>
-                  <span class="text-sm font-bold ${
-                    isSelected ? "text-[#16A34A]" : "text-[#8A908C]"
-                  }">
-                    ›
-                  </span>
-                </div>
-              </button>
-            `;
-          })
-          .join("");
+                  <div class="flex flex-col items-end justify-between self-stretch shrink-0">
+                    <span class="text-[11px] font-medium ${
+                      isSelected ? "text-[#A3A8A5]" : "text-[#8A908C]"
+                    }">
+                      ${escapeHtml(issue.categoryLabel)}
+                    </span>
+                    <span class="text-sm font-bold ${
+                      isSelected ? "text-white" : "text-[#8A908C]"
+                    }">
+                      ›
+                    </span>
+                  </div>
+                </button>
+              `;
+            })
+            .join("");
 
-        // Bind card clicks
-        document.querySelectorAll(".issue-card").forEach((card) => {
-          card.addEventListener("click", () => {
-            const id = Number(card.dataset.issueId);
-            if (selectedIssueId !== id) activeSlideIndex = 0;
-            selectedIssueId = id;
-            const targetIssue = ISSUES.find((i) => i.id === id);
-            renderDetail(targetIssue);
-            if (isMobileViewport()) {
-              openDetailModal();
-            }
-            renderList();
+          issueListEl.querySelectorAll(".issue-row").forEach((row) => {
+            row.addEventListener("click", () => {
+              const id = Number(row.dataset.id);
+              selectedIssueId = id;
+              activeSlideIndex = 0;
+              renderList();
+              const chosen = ISSUES.find((i) => i.id === id);
+              if (chosen) {
+                renderDetail(chosen);
+                openDetailModalIfMobile();
+              }
+            });
           });
-        });
+        }
 
-        if (!isMobileViewport() && selectedIssueId) {
-          const activeObj = filtered.find((i) => i.id === selectedIssueId) || filtered[0];
+        const activeObj = filtered.find((i) => i.id === selectedIssueId);
+        if (activeObj) {
           renderDetail(activeObj);
         }
-      }
-
-      function populateSopShortcuts() {
-        if (!sopShortcutsGrid) return;
-        const map = new Map();
-        ISSUES.forEach((issue) => {
-          [...issue.primaryShortcuts, issue.altShortcut].filter(Boolean).forEach((sc) => {
-            if (!map.has(sc)) map.set(sc, issue.id);
-          });
-        });
-
-        sopShortcutsGrid.innerHTML = Array.from(map.entries())
-          .map(
-            ([sc, issueId]) => `
-              <button
-                type="button"
-                data-jump-issue="${issueId}"
-                class="sop-jump-btn px-3.5 py-1.5 rounded-full bg-[#F7F8F7] hover:bg-[#16A34A] hover:text-white border border-[#E2E4E3] text-xs font-mono-code font-semibold text-[#111111] transition"
-              >
-                ${sc}
-              </button>
-            `
-          )
-          .join("");
-
-        document.querySelectorAll(".sop-jump-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = Number(btn.dataset.jumpIssue);
-            if (sopModal) sopModal.classList.add("hidden");
-            activeCategory = "all";
-            searchQuery = "";
-            if (searchInput) searchInput.value = "";
-            if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
-            syncCategoryPills();
-            syncQuickChips();
-            selectedIssueId = id;
-            const issue = ISSUES.find((i) => i.id === id);
-            renderDetail(issue);
-            if (isMobileViewport()) {
-              openDetailModal();
-            }
-            renderList();
-          });
-        });
       }
 
       // Event Listeners
       if (searchInput) {
         searchInput.addEventListener("input", (e) => {
           searchQuery = e.target.value;
-          if (clearSearchBtn) {
-            clearSearchBtn.classList.toggle("hidden", searchQuery.length === 0);
+          if (clearSearchBtn && slashHint) {
+            if (searchQuery.trim().length > 0) {
+              clearSearchBtn.classList.remove("hidden");
+              slashHint.classList.add("hidden");
+            } else {
+              clearSearchBtn.classList.add("hidden");
+              slashHint.classList.remove("hidden");
+            }
           }
-          syncQuickChips();
           renderList();
         });
       }
 
-      if (clearSearchBtn) {
+      if (clearSearchBtn && searchInput) {
         clearSearchBtn.addEventListener("click", () => {
           searchQuery = "";
-          if (searchInput) {
-            searchInput.value = "";
-            searchInput.focus();
-          }
+          searchInput.value = "";
           clearSearchBtn.classList.add("hidden");
-          syncQuickChips();
+          if (slashHint) slashHint.classList.remove("hidden");
           renderList();
+          searchInput.focus();
         });
       }
+
+      document.querySelectorAll(".cat-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          activeCategory = pill.dataset.cat;
+          syncCategoryPills();
+          renderList();
+        });
+      });
+
+      document.querySelectorAll(".quick-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.quick;
+          if (searchQuery === val) {
+            searchQuery = "";
+            if (searchInput) searchInput.value = "";
+            if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
+            if (slashHint) slashHint.classList.remove("hidden");
+          } else {
+            searchQuery = val;
+            if (searchInput) searchInput.value = val;
+            if (clearSearchBtn) clearSearchBtn.classList.remove("hidden");
+            if (slashHint) slashHint.classList.add("hidden");
+          }
+          renderList();
+        });
+      });
 
       const resetAllBtn = document.getElementById("reset-all-btn");
       if (resetAllBtn) {
@@ -1815,80 +2091,113 @@
           searchQuery = "";
           if (searchInput) searchInput.value = "";
           if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
+          if (slashHint) slashHint.classList.remove("hidden");
           syncCategoryPills();
-          syncQuickChips();
           renderList();
         });
       }
 
-      catPills.forEach((pill) => {
-        pill.addEventListener("click", () => {
-          activeCategory = pill.dataset.cat;
-          syncCategoryPills();
-          renderList();
-        });
-      });
-
-      quickChips.forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const val = chip.dataset.quick;
-          if (searchQuery.trim().toLowerCase() === val.toLowerCase()) {
-            searchQuery = "";
-          } else {
-            searchQuery = val;
-          }
-          if (searchInput) searchInput.value = searchQuery;
-          if (clearSearchBtn) {
-            clearSearchBtn.classList.toggle("hidden", searchQuery.length === 0);
-          }
-          syncQuickChips();
-          renderList();
-        });
-      });
-
-      // Mobile Modal Close Handlers
-      const mobileCloseBtn = document.getElementById("mobile-close-modal-btn");
+      // Mobile Modal Controls
+      const mobileCloseModalBtn = document.getElementById("mobile-close-modal-btn");
       const mobileCloseXBtn = document.getElementById("mobile-close-x-btn");
-      if (mobileCloseBtn) mobileCloseBtn.addEventListener("click", closeDetailModal);
+      if (mobileCloseModalBtn) mobileCloseModalBtn.addEventListener("click", closeDetailModal);
       if (mobileCloseXBtn) mobileCloseXBtn.addEventListener("click", closeDetailModal);
       if (detailWrapper) {
         detailWrapper.addEventListener("click", (e) => {
-          if (e.target === detailWrapper && isMobileViewport()) {
+          if (e.target === detailWrapper && window.innerWidth < 1024) {
             closeDetailModal();
           }
         });
       }
 
-      // Floating Dock & SOP Modal
+      // Bottom Dock & Header Controls
+      const replaySplashBtn = document.getElementById("replay-splash-btn");
       const dockSearchBtn = document.getElementById("dock-search-btn");
       const dockHomeBtn = document.getElementById("dock-home-btn");
       const dockSopBtn = document.getElementById("dock-sop-btn");
+      const sopModal = document.getElementById("sop-modal");
       const closeSopBtn = document.getElementById("close-sop-btn");
+      const sopShortcutsGrid = document.getElementById("sop-shortcuts-grid");
+
+      if (replaySplashBtn) replaySplashBtn.addEventListener("click", replaySplashScreen);
 
       if (dockSearchBtn && searchInput) {
         dockSearchBtn.addEventListener("click", () => {
-          if (isMobileViewport()) closeDetailModal();
-          searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          closeDetailModal();
           searchInput.focus();
+          searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
         });
       }
 
       if (dockHomeBtn) {
         dockHomeBtn.addEventListener("click", () => {
-          if (isMobileViewport()) closeDetailModal();
+          closeDetailModal();
           activeCategory = "all";
           searchQuery = "";
           if (searchInput) searchInput.value = "";
           if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
+          if (slashHint) slashHint.classList.remove("hidden");
           syncCategoryPills();
-          syncQuickChips();
           renderList();
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
       }
 
+      function populateSopShortcuts() {
+        if (!sopShortcutsGrid) return;
+        const pairs = [];
+        ISSUES.forEach((issue) => {
+          (issue.primaryShortcuts || []).forEach((sc) => {
+            pairs.push({ sc, id: issue.id, isAlt: false });
+          });
+          if (issue.altShortcut) {
+            pairs.push({ sc: issue.altShortcut, id: issue.id, isAlt: true });
+          }
+        });
+
+        sopShortcutsGrid.innerHTML = pairs
+          .map(
+            (p) => `
+            <button
+              type="button"
+              data-issue-id="${p.id}"
+              class="sop-sc-btn px-3 py-1.5 rounded-full text-xs font-mono-code font-semibold transition ${
+                p.isAlt
+                  ? "bg-[#F7F8F7] border border-dashed border-[#CBD0CD] text-[#5E6460] hover:border-[#16A34A] hover:text-[#16A34A]"
+                  : "bg-[#DCFCE7] text-[#15803D] hover:bg-[#16A34A] hover:text-white"
+              }"
+            >
+              ${escapeHtml(p.sc)}${p.isAlt ? " (alt)" : ""}
+            </button>
+          `
+          )
+          .join("");
+
+        sopShortcutsGrid.querySelectorAll(".sop-sc-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.issueId);
+            if (sopModal) sopModal.classList.add("hidden");
+            activeCategory = "all";
+            searchQuery = "";
+            if (searchInput) searchInput.value = "";
+            if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
+            if (slashHint) slashHint.classList.remove("hidden");
+            syncCategoryPills();
+            selectedIssueId = id;
+            activeSlideIndex = 0;
+            renderList();
+            const chosen = ISSUES.find((i) => i.id === id);
+            if (chosen) {
+              renderDetail(chosen);
+              openDetailModalIfMobile();
+            }
+          });
+        });
+      }
+
       if (dockSopBtn && sopModal) {
         dockSopBtn.addEventListener("click", () => {
+          populateSopShortcuts();
           sopModal.classList.remove("hidden");
         });
       }
@@ -1905,70 +2214,81 @@
         });
       }
 
+      // Visual Zoom Modal Controls
+      const visualZoomModal = document.getElementById("visual-zoom-modal");
+      const closeVisualZoomBtn = document.getElementById("close-visual-zoom-btn");
+      const visualPrevBtn = document.getElementById("visual-prev-btn");
+      const visualNextBtn = document.getElementById("visual-next-btn");
+
+      if (closeVisualZoomBtn && visualZoomModal) {
+        closeVisualZoomBtn.addEventListener("click", () => {
+          visualZoomModal.classList.add("hidden");
+        });
+      }
+      if (visualZoomModal) {
+        visualZoomModal.addEventListener("click", (e) => {
+          if (e.target === visualZoomModal) visualZoomModal.classList.add("hidden");
+        });
+      }
+      if (visualPrevBtn) {
+        visualPrevBtn.addEventListener("click", () => {
+          const items = VISUAL_MOCKUPS[activeVisualKey];
+          if (!items || items.length <= 1) return;
+          activeVisualIndex = (activeVisualIndex - 1 + items.length) % items.length;
+          renderVisualModalContent();
+        });
+      }
+      if (visualNextBtn) {
+        visualNextBtn.addEventListener("click", () => {
+          const items = VISUAL_MOCKUPS[activeVisualKey];
+          if (!items || items.length <= 1) return;
+          activeVisualIndex = (activeVisualIndex + 1) % items.length;
+          renderVisualModalContent();
+        });
+      }
+
       // Keyboard Shortcuts ('/' to search, 'Escape' to close modals)
       document.addEventListener("keydown", (e) => {
         if (
           e.key === "/" &&
           document.activeElement !== searchInput &&
-          !e.ctrlKey &&
-          !e.metaKey
+          !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
         ) {
           e.preventDefault();
-          if (isMobileViewport()) closeDetailModal();
           if (searchInput) searchInput.focus();
         } else if (e.key === "Escape") {
-          if (sopModal && !sopModal.classList.contains("hidden")) {
+          if (visualZoomModal && !visualZoomModal.classList.contains("hidden")) {
+            visualZoomModal.classList.add("hidden");
+          } else if (sopModal && !sopModal.classList.contains("hidden")) {
             sopModal.classList.add("hidden");
-          } else if (isMobileViewport() && detailWrapper.classList.contains("mobile-modal-open")) {
+          } else if (window.innerWidth < 1024) {
             closeDetailModal();
           }
         }
       });
 
-      // Responsive Resize Sync
+      // Responsive Resize Handler
       window.addEventListener("resize", () => {
-        if (!isMobileViewport()) {
-          detailWrapper.classList.remove("hidden", "mobile-modal-open");
+        if (window.innerWidth >= 1024 && detailWrapper) {
+          detailWrapper.classList.remove("mobile-modal-open", "hidden");
           document.body.style.overflow = "";
-          if (!selectedIssueId) selectedIssueId = 1;
-          renderList();
-        } else if (!detailWrapper.classList.contains("mobile-modal-open")) {
+          if (!selectedIssueId) {
+            selectedIssueId = 1;
+            renderList();
+          }
+        } else if (
+          window.innerWidth < 1024 &&
+          detailWrapper &&
+          !detailWrapper.classList.contains("mobile-modal-open")
+        ) {
           detailWrapper.classList.add("hidden");
-          renderList();
         }
       });
 
-      // Splash Screen Control
-      function hideSplashScreen() {
-        const splash = document.getElementById("splash-screen");
-        if (!splash) return;
-        splash.classList.add("splash-hidden");
-        setTimeout(() => {
-          splash.style.display = "none";
-        }, 480);
-      }
-
-      const replaySplashBtn = document.getElementById("replay-splash-btn");
-      if (replaySplashBtn) {
-        replaySplashBtn.addEventListener("click", () => {
-          const splash = document.getElementById("splash-screen");
-          if (!splash) return;
-          splash.style.display = "flex";
-          splash.classList.remove("splash-hidden");
-          const svg = document.getElementById("splash-leaf-svg");
-          if (svg) {
-            const clone = svg.cloneNode(true);
-            svg.parentNode.replaceChild(clone, svg);
-          }
-          setTimeout(hideSplashScreen, 1350);
-        });
-      }
-
+      // Safe Initialization & Failsafe Splash Dismissal
       function initApp() {
         try {
           syncCategoryPills();
-          syncQuickChips();
-          populateSopShortcuts();
           renderList();
         } catch (err) {
           console.error("Lif initialization warning:", err);
