@@ -1,0 +1,467 @@
+[
+  {
+    "id": 1,
+    "number": "01",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "\"This Site Can't Be Reached\" / Link Not Opening",
+    "primaryShortcuts": [
+      "/DNS",
+      "/Clear cache",
+      "/Site issue"
+    ],
+    "altShortcut": "/App",
+    "visualKey": "site_cant_reach",
+    "keywords": "dns_probe_finished_nxdomain server ip chrome tabs cache clear data site issue",
+    "rootCause": "DNS resolution failure or corrupted pre-stored browser cache preventing the device from locating the server.",
+    "primarySlides": [
+      {
+        "tabLabel": "Option 1: /DNS",
+        "shortcutBadge": "/DNS",
+        "subtitle": "Use when 1–3 browser tabs are open",
+        "steps": [
+          "Open Settings on your phone.",
+          "Tap Connections.",
+          "Tap More connection settings.",
+          "Tap Private DNS.",
+          "Select Private DNS provider hostname.",
+          "In the box, type exactly: dns.google",
+          "Tap Save and reopen the session link."
+        ]
+      },
+      {
+        "tabLabel": "Option 2: /Clear cache & /Site issue",
+        "shortcutBadge": "/Clear cache / /Site issue",
+        "subtitle": "Use when 3+ tabs are open or cached data is stuck",
+        "steps": [
+          "Chrome (Android): Open Chrome → tap Three Dots (⋮) at top right → Delete browsing data → set Time range to All time → tap Clear data.",
+          "Safari (iPhone): Go to Settings → scroll down and tap Safari → tap Clear History and Website Data → confirm Clear History and Data."
+        ]
+      }
+    ],
+    "steps": [
+      "For 1–3 tabs (/DNS): Settings → Connections → More connection settings → Private DNS → Private DNS provider hostname → type dns.google → Save.",
+      "For 3+ tabs (/Clear cache): Chrome (⋮) → Delete browsing data → All time → Clear data (or iPhone Settings → Safari → Clear History and Website Data)."
+    ],
+    "altSolution": "If the member is not tech-savvy or gets frustrated with manual DNS/cache configuration, share the Habuild App download link (/App) so they bypass the browser completely.",
+    "escalation": "If the issue persists on both Wi-Fi and mobile data after trying DNS, cache clear, and the Habuild App, capture a screenshot and escalate via the Link & Bug form using /link specialist."
+  },
+  {
+    "id": 2,
+    "number": "02",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Website Unavailable",
+    "primaryShortcuts": [
+      "/DNS"
+    ],
+    "altShortcut": "/App",
+    "visualKey": "website_unavailable",
+    "keywords": "website unavailable location dns mismatch connections private dns",
+    "rootCause": "DNS setting mismatch with respect to the member's network or geographic location on any Habuild link.",
+    "steps": [
+      "Open Settings on your device.",
+      "Tap Connections.",
+      "Tap More connection settings.",
+      "Tap Private DNS.",
+      "Select Private DNS provider hostname.",
+      "In the box, type exactly: dns.google",
+      "Tap Save and retry the session link."
+    ],
+    "altSolution": "Share the Habuild App download link (/App) so the session launches directly inside the native YouTube player instead of the mobile browser.",
+    "escalation": "If Private DNS cannot be saved (e.g., restricted carrier/office Wi-Fi) and the Habuild App also fails, attach a screenshot and escalate via the Link & Bug form."
+  },
+  {
+    "id": 3,
+    "number": "03",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "YouTube Restricted Mode / \"This Video Isn't Available for Your Account\"",
+    "primaryShortcuts": [
+      "/Restricted Mode"
+    ],
+    "altShortcut": null,
+    "visualKey": "restricted_mode",
+    "keywords": "restricted mode youtube video isnt available for your account general settings",
+    "rootCause": "Restricted Mode is turned ON inside the member's YouTube app or Google account. Sharing alternate links will NOT bypass this setting.",
+    "steps": [
+      "Open the YouTube app on your phone.",
+      "Tap your Profile Picture in the top-right corner.",
+      "Tap Settings.",
+      "Tap General.",
+      "Toggle OFF Restricted Mode and reopen the session link."
+    ],
+    "altSolution": null,
+    "escalation": "Do NOT share alternate links. If Restricted Mode is locked by a work/school account or stays greyed out, ask the member to switch to a personal Gmail account or escalate with a screenshot to the Link & Bug team."
+  },
+  {
+    "id": 4,
+    "number": "04",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Client-Side Error (Bonus, Poster & Digital Maa-stery Links)",
+    "primaryShortcuts": [
+      "/Application error"
+    ],
+    "altShortcut": null,
+    "visualKey": "client_side_error",
+    "keywords": "application error client side exception bonus link poster digital maa-stery chrome clear data",
+    "rootCause": "Corrupted Chrome app storage or an outdated Chrome WebView version when opening Bonus, Poster, or Digital Maa-stery links.",
+    "steps": [
+      "Open Settings on your device.",
+      "Go to App Management (or Apps).",
+      "Find and open Chrome.",
+      "Tap Storage Management (or Storage).",
+      "Tap Clear Data.",
+      "Update the Chrome app from the Google Play Store.",
+      "Open Chrome, log in using your email, and link the account again."
+    ],
+    "altSolution": null,
+    "escalation": "If the client-side exception reappears after clearing Chrome data and updating Chrome, capture the error screen and escalate via the Link & Bug form."
+  },
+  {
+    "id": 5,
+    "number": "05",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Session Opening in Mi Video Player (Xiaomi / Redmi / Poco)",
+    "primaryShortcuts": [
+      "/MI issue"
+    ],
+    "altShortcut": null,
+    "visualKey": "mi_player",
+    "keywords": "mi video player xiaomi redmi poco default video handler override youtube",
+    "rootCause": "Mi/Xiaomi devices include a built-in Mi Video Player that intercepts and overrides standard YouTube session links.",
+    "steps": [
+      "Open Settings on your device.",
+      "Scroll down and tap Apps → Manage Apps.",
+      "Search for 'Mi Video Player' in the search bar.",
+      "Tap on Mi Video Player from the results.",
+      "Tap Uninstall OR Disable and confirm if prompted.",
+      "Open the session link again—it will now open directly in YouTube."
+    ],
+    "altSolution": null,
+    "escalation": "If the link still opens in Mi Browser/Mi Video after disabling it, escalate immediately with the device model and screenshot to the Link & Bug team."
+  },
+  {
+    "id": 6,
+    "number": "06",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Buffering / Video Not Loading",
+    "primaryShortcuts": [
+      "/buffering"
+    ],
+    "altShortcut": null,
+    "visualKey": "buffering_ref",
+    "keywords": "buffering video not loading slow network airplane mode youtube cache",
+    "rootCause": "Unstable internet bandwidth, temporary network drop, or stale YouTube app cache.",
+    "steps": [
+      "Quick Fix 1: Restart your device.",
+      "Quick Fix 2: Toggle Airplane Mode ON, wait 5 seconds, then turn it OFF.",
+      "Quick Fix 3: Switch between Wi-Fi and Mobile Data.",
+      "If still buffering: Go to Settings → Apps → YouTube → Storage → Clear Cache.",
+      "Check for a YouTube update in the Play Store, update it, and rejoin the session."
+    ],
+    "altSolution": null,
+    "escalation": "If buffering continues on a verified high-speed connection across multiple devices, log the issue on the Link & Bug form with a screenshot."
+  },
+  {
+    "id": 7,
+    "number": "07",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Black, White, or Blank Screen",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "black screen white screen blank screen loading stuck",
+    "rootCause": "Browser rendering stall or interrupted stream handshake when opening the personal session link.",
+    "steps": [
+      "Share the open link with the member.",
+      "Ask the member to switch the network (Wi-Fi ↔ Mobile Data), restart the device, and try again."
+    ],
+    "altSolution": null,
+    "escalation": "If member reports that they are still getting a black, white, or blank screen, fill the Link Issue form and escalate it to the Link & Bug team."
+  },
+  {
+    "id": 8,
+    "number": "08",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Safari Can't Open the Page (iOS / iPhone)",
+    "primaryShortcuts": [
+      "/default browser"
+    ],
+    "altShortcut": null,
+    "keywords": "safari iphone ios couldnt connect server default browser whitelist",
+    "rootCause": "iOS Safari strict tracking/DNS filtering or Wi-Fi router blocking the redirect.",
+    "steps": [
+      "Share the /default browser steps so the link opens cleanly in Safari or Chrome on iOS.",
+      "Ask the member to switch from Wi-Fi to mobile data.",
+      "If it only fails on Wi-Fi, ask them to whitelist the link or check with their Wi-Fi provider."
+    ],
+    "altSolution": null,
+    "escalation": "If the page fails on both iOS mobile data and Wi-Fi, collect a screenshot and escalate via the Link & Bug form."
+  },
+  {
+    "id": 9,
+    "number": "09",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Recording or Live Session Not Showing",
+    "primaryShortcuts": [
+      "/open link",
+      "/YE - 24 hours access",
+      "/SE - 24 hours access"
+    ],
+    "altShortcut": null,
+    "keywords": "recording rec=true session not live strong everyday yoga everyday 24 hours access",
+    "rootCause": "Live stream redirect lag or expired session link cache.",
+    "steps": [
+      "Share the /open link if the live session is not loading.",
+      "Share /YE - 24 hours access or /SE - 24 hours access (both are ?rec=true recording links) according to the member's batch.",
+      "Ask the member to switch networks and refresh the page."
+    ],
+    "altSolution": null,
+    "escalation": "If only recordings play during a scheduled live window or both ?rec=true links fail, use /link specialist and submit the Link & Bug form."
+  },
+  {
+    "id": 10,
+    "number": "10",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Personal Link Failing / General Link Escalation",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "personal link failing open link specialist escalation form",
+    "rootCause": "Token mismatch or browser redirect failure on the member's personal session URL.",
+    "steps": [
+      "Ask for a screenshot of the exact error screen if not already shared.",
+      "Share the open link directly with the member so they can join the session without delay."
+    ],
+    "altSolution": null,
+    "escalation": "If the open link also fails, use /link specialist, fill out the escalation form with the screenshot attached, and escalate to the Link & Bug team."
+  },
+  {
+    "id": 11,
+    "number": "11",
+    "category": "app",
+    "categoryLabel": "App & TV",
+    "title": "Cast Option Not Visible",
+    "primaryShortcuts": [
+      "/Cast icon issue"
+    ],
+    "altShortcut": null,
+    "visualKey": "cast_option",
+    "keywords": "cast icon missing chromecast tv browser open app three dots",
+    "rootCause": "The session opened inside an in-app mobile browser instead of the native YouTube app. The Cast icon only appears inside the YouTube app. (Do NOT share Clear Cache or DNS steps.)",
+    "steps": [
+      "Open the session link in your mobile browser.",
+      "Tap the Three Dots (⋮) in the top-right corner.",
+      "Select 'Open App' (or 'Open in App') from the menu.",
+      "Once the session opens inside the native YouTube app, the Cast icon will be visible."
+    ],
+    "altSolution": null,
+    "escalation": "Do NOT share DNS or Clear Cache steps. If the YouTube app is installed and updated yet the Cast button still does not detect the TV, check that both phone and TV are on the same Wi-Fi and escalate if needed."
+  },
+  {
+    "id": 12,
+    "number": "12",
+    "category": "app",
+    "categoryLabel": "App & TV",
+    "title": "Habuild App: Crashes, Join Button Missing, or Stuck on Yesterday's Session",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "habuild app crash join now button stuck yesterday session update",
+    "rootCause": "Outdated Habuild App build or cached session state from the previous day.",
+    "steps": [
+      "Ask the member to update the Habuild App to the latest version from the Play Store / App Store.",
+      "Ask the member to switch the network (Wi-Fi ↔ Mobile Data) and restart their device.",
+      "Share /personal link, /open link, or the ?rec=true link according to the member so they can attend today's session."
+    ],
+    "altSolution": null,
+    "escalation": "If the crash or missing Join button reproduces on the latest app version after restarting, note the device OS and app version and escalate on the Link & Bug form."
+  },
+  {
+    "id": 13,
+    "number": "13",
+    "category": "app",
+    "categoryLabel": "App & TV",
+    "title": "App: \"URL Not Available\"",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "visualKey": "app_url_unavailable",
+    "keywords": "url not available app version 1.16.0 1.29.0 reinstall update",
+    "rootCause": "App unable to fetch the member's session URL from the backend on older app versions (resolved in v1.16.0+; latest v1.29.0). Do NOT share Clear Cache steps.",
+    "steps": [
+      "Option 1: Ask the member to update the Habuild App from the Play Store / App Store.",
+      "Option 2: If updating does not resolve it, completely uninstall the Habuild App and reinstall it fresh from the Play Store / App Store."
+    ],
+    "altSolution": null,
+    "escalation": "Do NOT share Clear Cache steps. If 'URL Not Available' persists after a fresh reinstall on the latest version, capture a screenshot and escalate to the Link & Bug team."
+  },
+  {
+    "id": 14,
+    "number": "14",
+    "category": "app",
+    "categoryLabel": "App & TV",
+    "title": "App: Step Count Shows 0 or Low",
+    "primaryShortcuts": [
+      "/walk feature",
+      "/walk daily"
+    ],
+    "altShortcut": null,
+    "keywords": "steps step count 0 low walk health connect sync",
+    "rootCause": "Health Connect read permissions are disabled or the member is expecting real-time step syncing.",
+    "steps": [
+      "Share the /walk feature and /walk daily guide with the member.",
+      "Verify that Health Connect has permission enabled to read step data.",
+      "Inform the member that step data syncs every 15 minutes to 1 hour, not in real time."
+    ],
+    "altSolution": null,
+    "escalation": "If Health Connect permissions are active and steps remain at 0 for more than 24 hours, log the issue on the Link & Bug form with a screenshot."
+  },
+  {
+    "id": 15,
+    "number": "15",
+    "category": "app",
+    "categoryLabel": "App & TV",
+    "title": "App: Water Reminders Not Working / Save Button Missing",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "water reminder notification save button missing weekly frequency",
+    "rootCause": "Device notifications disabled for Habuild, or selecting more than 5 weekly reminders hides the Save button in the UI.",
+    "steps": [
+      "Check that Habuild App notifications are enabled in phone settings.",
+      "If the Save button is missing, reduce the weekly reminder frequency options (selecting more than 5 times a week can hide the Save button)."
+    ],
+    "altSolution": "Advise the member to rely on in-app water reminders directly, as WhatsApp water notifications were paused.",
+    "escalation": "If the Save button stays hidden even with fewer than 5 reminders selected on the latest app version, report it on the Link & Bug form."
+  },
+  {
+    "id": 16,
+    "number": "16",
+    "category": "app",
+    "categoryLabel": "App & TV",
+    "title": "TV App: Network Error in Login Page",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "visualKey": "tv_network_error",
+    "keywords": "tv app network error login page samsung lg android tv fire stick",
+    "rootCause": "Unstable TV Wi-Fi connection, corrupted TV app cache, or unsupported Smart TV platform.",
+    "steps": [
+      "Ask for the TV brand name first: the native TV app is supported on most Samsung TVs, select LG TVs, and Android TV / Fire TV Stick.",
+      "Check Internet: Ensure both the Smart TV and mobile phone have a stable internet connection.",
+      "Reinstall App: Clear cache if available, then uninstall and reinstall the Habuild TV App."
+    ],
+    "altSolution": null,
+    "escalation": "If the Login Page Network Error persists on a supported TV after reinstalling, capture a photo of the TV screen and escalate to the Link & Bug team."
+  },
+  {
+    "id": 17,
+    "number": "17",
+    "category": "app",
+    "categoryLabel": "App & TV",
+    "title": "Smart TV App Compatibility & AirPlay White Screen",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "airplay white screen glitch samsung tv app lg tv unsupported cast",
+    "rootCause": "Certain older Smart TV / LG models do not support the native TV app, or iOS AirPlay mirroring encounters a white-screen glitch.",
+    "steps": [
+      "For unsupported Samsung/LG models, advise the member to cast sessions from their mobile phone or browser to the TV.",
+      "If AirPlay glitches or shows a white screen, suggest using the native Samsung TV app instead."
+    ],
+    "altSolution": null,
+    "escalation": "If casting and the Samsung TV app both fail on a compatible model, capture a photo of the screen and escalate to the Link & Bug team."
+  },
+  {
+    "id": 18,
+    "number": "18",
+    "category": "account",
+    "categoryLabel": "Account & Bot",
+    "title": "Login & OTP Problems / \"Unable to Connect to Server\"",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "login otp sign in country code email login timezone abroad server",
+    "rootCause": "Incorrect country code selection, carrier SMS delay, or time-zone mismatch for international members using an Indian number.",
+    "steps": [
+      "Ask the member to select the correct country code and use their own mobile network.",
+      "Offer Email Login if the SMS OTP does not arrive or shows incorrect.",
+      "For members abroad using an Indian number, ensure the time-zone toggle is enabled.",
+      "For 'Unable to connect to server', check internet stability, update the app, and retry."
+    ],
+    "altSolution": null,
+    "escalation": "If both mobile OTP and email login fail on an active membership, capture the error screenshot and escalate via the Link & Bug form."
+  },
+  {
+    "id": 19,
+    "number": "19",
+    "category": "account",
+    "categoryLabel": "Account & Bot",
+    "title": "Attendance Not Marked / Tracker Missing",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "attendance not marked tracker missing dm form sunday saturday timezone",
+    "rootCause": "App-to-CRM sync delay, Sunday-to-Saturday tracker confusion, IST calendar day shift for international members, or joining via an uncounted redirect link.",
+    "steps": [
+      "Check CRM first—attendance may already be logged in CRM and simply lagging in the app.",
+      "Explain the Sunday-to-Saturday tracker layout or IST calendar day shift for members attending late-night classes abroad.",
+      "Verify how they joined (joining via certain redirect links can fail to record attendance).",
+      "To mark attendance manually, submit the DM form and confirm with the member."
+    ],
+    "altSolution": null,
+    "escalation": "Priority Escalation: If a member joins daily and attendance repeatedly fails to mark, escalate on the Link & Bug form so the root tracking cause is fixed."
+  },
+  {
+    "id": 20,
+    "number": "20",
+    "category": "account",
+    "categoryLabel": "Account & Bot",
+    "title": "Beetu (Bot) Gave a Wrong Reply or Failed Action",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "beetu bot tara issue wrong payment link upgrade pause subscription",
+    "rootCause": "Bot intent mismatch (e.g., sending personal payment link instead of upgrade link, claiming a pause succeeded without pausing, or failing to verify payment).",
+    "steps": [
+      "Resolve the member's request manually first (send the correct upgrade link, pause the subscription, or confirm payment).",
+      "Capture a screenshot of the bot's incorrect reply and fill the Link & Bug form with 'Tara issue' selected in the category."
+    ],
+    "altSolution": null,
+    "escalation": "Always log the bot screenshot in the Link & Bug form under the 'Tara issue' category so the bot team can retrain the intent."
+  },
+  {
+    "id": 21,
+    "number": "21",
+    "category": "account",
+    "categoryLabel": "Account & Bot",
+    "title": "Template Reminders & Subscription Days Mismatch",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "duplicate reminders missing reminders subscription days dm request",
+    "rootCause": "Automated CRM reminder queue duplication or miscalculated remaining subscription days.",
+    "steps": [
+      "For duplicate or missing template reminders, collect the member's registered number and message examples and forward them to the Link & Bug team.",
+      "For wrong remaining subscription days, submit a DM request to add the missing days and confirm with the member once updated."
+    ],
+    "altSolution": null,
+    "escalation": "If subscription days fail to update after the DM request or duplicate reminders persist, escalate on the Link & Bug form."
+  },
+  {
+    "id": 22,
+    "number": "22",
+    "category": "account",
+    "categoryLabel": "Account & Bot",
+    "title": "Free / Paid Member Not Receiving Reminder / Attendance / Poster",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "keywords": "free paid member not receiving reminder attendance poster notification status crm",
+    "rootCause": "The member's notification status is turned OFF or inactive in the Free Member or Paid Program Member section of CRM.",
+    "steps": [
+      "Check both the Free Member and Paid Program Member sections in CRM to verify whether the member's notification status is ON / active.",
+      "If the member's notification status is OFF or inactive, turn it ON / active.",
+      "Inform the member that they will start receiving reminders, attendance, and posters from tomorrow onwards."
+    ],
+    "altSolution": null,
+    "escalation": "If everything in CRM is already active and configured properly yet the member still does not receive messages, fill the Link & Bug issue form."
+  }
+]
