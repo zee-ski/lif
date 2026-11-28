@@ -258,42 +258,53 @@
     <div id="app-shell" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-28">
       <!-- Top Header -->
       <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div class="flex items-center gap-3.5">
-          <button
-            id="replay-splash-btn"
-            type="button"
-            title="Replay Logo Animation"
-            class="w-12 h-12 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-sm hover:bg-[#15803D] active:scale-95 transition"
-          >
-            <svg class="w-7 h-7" viewBox="0 0 80 80" fill="none">
-              <path
-                d="M64 16C40 16 20 28 18 60C50 58 64 40 64 16Z"
-                stroke="currentColor"
-                stroke-width="4.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M14 66C24 54 36 42 50 28"
-                stroke="currentColor"
-                stroke-width="4.2"
-                stroke-linecap="round"
-              />
-              <path
-                d="M32 46L32 32M41 37L54 37"
-                stroke="currentColor"
-                stroke-width="3.8"
-                stroke-linecap="round"
-              />
-            </svg>
-          </button>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111]">Lif</h1>
-              <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+        <div class="flex items-center justify-between sm:justify-start gap-3.5">
+          <div class="flex items-center gap-3.5">
+            <button
+              id="replay-splash-btn"
+              type="button"
+              title="Replay Logo Animation"
+              class="w-12 h-12 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-sm hover:bg-[#15803D] active:scale-95 transition"
+            >
+              <svg class="w-7 h-7" viewBox="0 0 80 80" fill="none">
+                <path
+                  d="M64 16C40 16 20 28 18 60C50 58 64 40 64 16Z"
+                  stroke="currentColor"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M14 66C24 54 36 42 50 28"
+                  stroke="currentColor"
+                  stroke-width="4.2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M32 46L32 32M41 37L54 37"
+                  stroke="currentColor"
+                  stroke-width="3.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111]">Lif</h1>
+                <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-[#5E6460]">Link Issue Finder</p>
             </div>
-            <p class="text-xs sm:text-sm font-medium text-[#5E6460]">Link Issue Finder</p>
           </div>
+
+          <button
+            id="open-admin-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E2E4E3] text-xs font-bold text-[#111111] shadow-xs hover:border-[#16A34A] hover:text-[#16A34A] active:scale-95 transition"
+          >
+            <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+            <span>Admin Panel</span>
+          </button>
         </div>
 
         <!-- Category Segmented Control -->
@@ -371,7 +382,7 @@
             </div>
           </div>
 
-          <!-- Wrapping Quick Filter Chips (Zero Clipping) -->
+          <!-- Wrapping Quick Filter Chips -->
           <div class="flex flex-wrap items-center gap-1.5 pt-3 pb-2.5">
             <span class="text-xs font-medium text-[#5E6460] mr-1">Quick:</span>
             <button
@@ -488,6 +499,367 @@
       </footer>
     </div>
 
+    <!-- Admin Panel Modal (Connected to GitHub issues.json) -->
+    <div
+      id="admin-modal"
+      class="hidden fixed inset-0 z-[80] bg-black/70 flex items-center justify-center p-3 sm:p-5"
+    >
+      <div class="bg-white w-full max-w-5xl max-h-[92vh] overflow-y-auto custom-scroll rounded-[28px] p-5 sm:p-7 border border-[#E2E4E3] shadow-2xl">
+        <!-- Admin Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAEAEA]">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold uppercase tracking-wider">
+              Live Issue Manager
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#111111] mt-1">
+              Lif Admin Panel
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="admin-disconnect-btn"
+              type="button"
+              class="hidden px-3.5 py-2 rounded-full bg-[#F2F2F2] hover:bg-[#FEF2F2] text-[#5E6460] hover:text-[#DC2626] text-xs font-semibold transition"
+            >
+              Disconnect Token
+            </button>
+            <button
+              id="close-admin-btn"
+              type="button"
+              aria-label="Close Admin Panel"
+              class="w-9 h-9 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center font-bold text-lg transition"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 1: First-Time Only GitHub Connect Gate -->
+        <div id="admin-connect-gate" class="py-6 sm:py-10 max-w-md mx-auto">
+          <div class="bg-[#F7F8F7] rounded-3xl p-6 border border-[#E2E4E3]">
+            <div class="w-11 h-11 rounded-2xl bg-[#16A34A] text-white flex items-center justify-center mb-4 shadow-xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#111111]">Connect Admin to GitHub</h3>
+            <p class="text-xs text-[#5E6460] mt-1 leading-relaxed">
+              First-time setup only. Your credentials are saved privately in your own browser (<code class="font-mono-code text-[#111111]">localStorage</code>) and never stored in GitHub files.
+            </p>
+
+            <form id="admin-connect-form" class="mt-5 space-y-3.5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  GitHub Username *
+                </label>
+                <input
+                  id="gh-owner-input"
+                  type="text"
+                  required
+                  placeholder="e.g. zee-ski"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E4E3] text-sm font-medium text-[#111111] focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Repository Name *
+                </label>
+                <input
+                  id="gh-repo-input"
+                  type="text"
+                  required
+                  placeholder="e.g. lif"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E4E3] text-sm font-medium text-[#111111] focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Fine-Grained Personal Access Token *
+                </label>
+                <input
+                  id="gh-token-input"
+                  type="password"
+                  required
+                  placeholder="github_pat_..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E4E3] text-sm font-mono-code text-[#111111] focus:outline-none focus:border-[#16A34A]"
+                />
+              </div>
+
+              <p id="admin-connect-error" class="hidden text-xs font-semibold text-[#DC2626]"></p>
+
+              <button
+                id="admin-connect-submit"
+                type="submit"
+                class="w-full py-3 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-bold shadow-xs transition"
+              >
+                Connect &amp; Open Admin Panel
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Step 2: Unlocked Admin Workspace -->
+        <div id="admin-workspace" class="hidden mt-4">
+          <!-- Publish Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F7F8F7] border border-[#E2E4E3]">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[#111111]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span>
+              <span>Connected to <code id="admin-repo-badge" class="font-mono-code text-[#15803D]">owner/repo</code></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="admin-download-json-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-full bg-white border border-[#E2E4E3] hover:border-[#111111] text-xs font-semibold text-[#111111] transition"
+              >
+                Download issues.json
+              </button>
+              <button
+                id="admin-publish-btn"
+                type="button"
+                class="px-4 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold shadow-xs transition"
+              >
+                Publish Live to GitHub
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Editor: Left = Issue List, Right = Add/Edit Form -->
+          <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Draft Issue List -->
+            <div class="lg:col-span-5 bg-[#F7F8F7] rounded-2xl p-4 border border-[#E2E4E3] flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#111111]">
+                  Issues (<span id="admin-issue-count">22</span>)
+                </span>
+                <button
+                  id="admin-new-issue-btn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition"
+                >
+                  + Add New Issue
+                </button>
+              </div>
+              <div
+                id="admin-issue-list"
+                class="space-y-2 max-h-[55vh] overflow-y-auto custom-scroll pr-1"
+              ></div>
+            </div>
+
+            <!-- Right: Add / Edit Issue Form -->
+            <form
+              id="admin-issue-form"
+              class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-[#E2E4E3] space-y-3.5"
+            >
+              <div class="flex items-center justify-between pb-2.5 border-b border-[#EAEAEA]">
+                <h3 id="admin-form-heading" class="text-sm sm:text-base font-extrabold text-[#111111]">
+                  Add New Issue
+                </h3>
+                <button
+                  id="admin-delete-issue-btn"
+                  type="button"
+                  class="hidden px-3 py-1 rounded-full bg-[#FEF2F2] text-[#DC2626] hover:bg-[#DC2626] hover:text-white text-xs font-bold transition"
+                >
+                  Delete Issue
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Issue Title *
+                  </label>
+                  <input
+                    id="form-title"
+                    type="text"
+                    required
+                    placeholder="e.g. Link Not Opening on Wi-Fi"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm font-medium text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Category *
+                  </label>
+                  <select
+                    id="form-category"
+                    class="w-full px-3 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm font-medium text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  >
+                    <option value="links">Links &amp; Browser</option>
+                    <option value="app">App &amp; TV</option>
+                    <option value="account">Account &amp; Bot</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Primary / Shortcuts (comma separated)
+                  </label>
+                  <input
+                    id="form-primary-shortcuts"
+                    type="text"
+                    placeholder="e.g. /DNS, /Clear cache"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Alternate / Shortcut (optional)
+                  </label>
+                  <input
+                    id="form-alt-shortcut"
+                    type="text"
+                    placeholder="e.g. /App"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Primary Resolution Steps (one step per line) *
+                </label>
+                <textarea
+                  id="form-steps"
+                  rows="4"
+                  required
+                  placeholder="Step 1&#10;Step 2&#10;Step 3"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                ></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                  Alternate Solution (leave blank if none)
+                </label>
+                <textarea
+                  id="form-alt-solution"
+                  rows="2"
+                  placeholder="Optional alternate solution..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Root Cause *
+                  </label>
+                  <textarea
+                    id="form-root-cause"
+                    rows="2"
+                    required
+                    placeholder="Why this issue happens..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  ></textarea>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Agent Escalation Rule *
+                  </label>
+                  <textarea
+                    id="form-escalation"
+                    rows="2"
+                    required
+                    placeholder="When & how to escalate..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Screenshot Paths (comma separated, optional)
+                  </label>
+                  <input
+                    id="form-images"
+                    type="text"
+                    placeholder="e.g. images/issue-23.png"
+                    class="w-full px-3.5 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs font-mono-code text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                    Search Keywords (optional)
+                  </label>
+                  <input
+                    id="form-keywords"
+                    type="text"
+                    placeholder="extra search terms..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-xs text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+                  />
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="submit"
+                  class="px-5 py-2.5 rounded-full bg-[#111111] hover:bg-[#16A34A] text-white text-xs font-bold transition"
+                >
+                  Save Issue to Draft
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agent SOP & Shortcut Directory Modal -->
+    <div
+      id="sop-modal"
+      class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+    >
+      <div class="bg-white w-full max-w-2xl max-h-[86vh] overflow-y-auto custom-scroll rounded-[28px] p-6 sm:p-7 border border-[#E2E4E3] shadow-2xl">
+        <div class="flex items-center justify-between pb-4 border-b border-[#EAEAEA]">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold uppercase tracking-wider">
+              Agent Handbook
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#111111] mt-1">
+              Standard Troubleshooting Flow &amp; <span class="font-mono-code text-[#16A34A]">/</span> Shortcuts
+            </h2>
+          </div>
+          <button
+            id="close-sop-btn"
+            type="button"
+            class="w-9 h-9 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center font-bold text-lg transition"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="mt-5 space-y-5">
+          <div class="bg-[#F7F8F7] rounded-2xl p-4 border border-[#E2E4E3]">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#5E6460] mb-3">
+              Standard Handling Workflow
+            </h3>
+            <ol class="space-y-2 text-xs sm:text-sm text-[#111111] list-decimal list-inside">
+              <li><strong>Ask for a screenshot or screen recording</strong> if not shared yet.</li>
+              <li><strong>Check chat history first</strong>—never repeat steps already shared.</li>
+              <li><strong>Follow primary resolution steps in order</strong> before using alternate shortcuts.</li>
+              <li><strong>Still failing?</strong> Fill the escalation form with all steps tried and attach the screenshot.</li>
+              <li><strong>Confirm on call</strong> when possible; if unanswered, send the follow-up template.</li>
+              <li><strong>Close with a clear resolution note</strong> explaining what fixed the issue.</li>
+            </ol>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#5E6460] mb-2.5">
+              Tap any <span class="font-mono-code text-[#16A34A]">/</span> Shortcut to Open Issue
+            </h3>
+            <div id="sop-shortcuts-grid" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Floating Circular Bottom Dock -->
     <div class="fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
       <div class="pointer-events-auto inline-flex items-center gap-2 p-2 rounded-full bg-white border border-[#E2E4E3] shadow-lg">
@@ -544,57 +916,6 @@
             <path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18" />
           </svg>
         </button>
-      </div>
-    </div>
-
-    <!-- Agent SOP & Shortcut Directory Modal -->
-    <div
-      id="sop-modal"
-      class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
-    >
-      <div class="bg-white w-full max-w-2xl max-h-[86vh] overflow-y-auto custom-scroll rounded-[28px] p-6 sm:p-7 border border-[#E2E4E3] shadow-2xl">
-        <div class="flex items-center justify-between pb-4 border-b border-[#EAEAEA]">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold uppercase tracking-wider">
-              Agent Handbook
-            </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-[#111111] mt-1">
-              Standard Troubleshooting Flow &amp; <span class="font-mono-code text-[#16A34A]">/</span> Shortcuts
-            </h2>
-          </div>
-          <button
-            id="close-sop-btn"
-            type="button"
-            class="w-9 h-9 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center font-bold text-lg transition"
-          >
-            ×
-          </button>
-        </div>
-
-        <div class="mt-5 space-y-5">
-          <!-- 6-Step Flow -->
-          <div class="bg-[#F7F8F7] rounded-2xl p-4 border border-[#E2E4E3]">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#5E6460] mb-3">
-              Standard Handling Workflow
-            </h3>
-            <ol class="space-y-2 text-xs sm:text-sm text-[#111111] list-decimal list-inside">
-              <li><strong>Ask for a screenshot or screen recording</strong> if not shared yet.</li>
-              <li><strong>Check chat history first</strong>—never repeat steps already shared.</li>
-              <li><strong>Follow primary resolution steps in order</strong> before using alternate shortcuts.</li>
-              <li><strong>Still failing?</strong> Fill the escalation form with all steps tried and attach the screenshot.</li>
-              <li><strong>Confirm on call</strong> when possible; if unanswered, send the follow-up template.</li>
-              <li><strong>Close with a clear resolution note</strong> explaining what fixed the issue.</li>
-            </ol>
-          </div>
-
-          <!-- Clickable Shortcut Index -->
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#5E6460] mb-2.5">
-              Tap any <span class="font-mono-code text-[#16A34A]">/</span> Shortcut to Open Issue
-            </h3>
-            <div id="sop-shortcuts-grid" class="flex flex-wrap gap-2"></div>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -940,7 +1261,7 @@
         ]
       };
 
-      const ISSUES = [
+      const DEFAULT_ISSUES = [
         {
           id: 1,
           number: "01",
@@ -1430,6 +1751,9 @@
         }
       ];
 
+      // Live Working Issue Dataset
+      let liveIssues = JSON.parse(JSON.stringify(DEFAULT_ISSUES));
+
       // State
       let activeCategory = "all";
       let searchQuery = "";
@@ -1437,6 +1761,7 @@
       let activeSlideIndex = 0;
       let activeVisualKey = null;
       let activeVisualIndex = 0;
+      let adminEditingId = null;
 
       // DOM References
       const searchInput = document.getElementById("search-input");
@@ -1481,7 +1806,7 @@
         window.__toastTimer = setTimeout(() => {
           toastEl.classList.add("opacity-0", "-translate-y-2");
           toastEl.classList.remove("opacity-100", "translate-y-0");
-        }, 2100);
+        }, 2300);
       }
 
       function escapeHtml(str) {
@@ -1522,52 +1847,88 @@
         document.body.removeChild(textarea);
       }
 
+      // Multi-Extension Image Loader (.png -> .jpg -> .jpeg -> .webp -> fallback mockup)
+      function handleImgFallback(imgEl, baseSrc) {
+        const cleanBase = baseSrc.replace(/\.(png|jpe?g|webp)$/i, "");
+        const exts = [".png", ".jpg", ".jpeg", ".webp"];
+        const currentAttempt = Number(imgEl.dataset.attempt || "0");
+        if (currentAttempt < exts.length - 1) {
+          const nextAttempt = currentAttempt + 1;
+          imgEl.dataset.attempt = String(nextAttempt);
+          imgEl.src = cleanBase + exts[nextAttempt];
+        } else {
+          imgEl.style.display = "none";
+          if (imgEl.nextElementSibling) {
+            imgEl.nextElementSibling.classList.remove("hidden");
+          }
+        }
+      }
+
+      function getIssueVisualItems(issue) {
+        if (Array.isArray(issue.customImages) && issue.customImages.length > 0) {
+          return issue.customImages.map((src, idx) => ({
+            title:
+              issue.customImages.length > 1
+                ? `Screenshot ${idx + 1} — ${issue.title}`
+                : `Screenshot — ${issue.title}`,
+            caption: issue.categoryLabel,
+            imgSrc: src,
+            html: ""
+          }));
+        }
+        if (issue.visualKey && VISUAL_MOCKUPS[issue.visualKey]) {
+          return VISUAL_MOCKUPS[issue.visualKey];
+        }
+        return null;
+      }
+
       function getFilteredIssues() {
         const q = searchQuery.trim().toLowerCase();
         const tokens = q ? q.split(/\s+/) : [];
 
-        return ISSUES.map((issue) => {
-          if (activeCategory !== "all" && issue.category !== activeCategory) {
-            return null;
-          }
-          if (!tokens.length) {
-            return { issue, score: 1 };
-          }
+        return liveIssues
+          .map((issue) => {
+            if (activeCategory !== "all" && issue.category !== activeCategory) {
+              return null;
+            }
+            if (!tokens.length) {
+              return { issue, score: 1 };
+            }
 
-          const titleLow = issue.title.toLowerCase();
-          const allShortcutsLow = [
-            ...(issue.primaryShortcuts || []),
-            issue.altShortcut || ""
-          ]
-            .join(" ")
-            .toLowerCase();
-          const slidesLow = (issue.primarySlides || [])
-            .map((s) => `${s.tabLabel} ${s.steps.join(" ")}`)
-            .join(" ")
-            .toLowerCase();
-          const bodyLow = `${issue.keywords} ${issue.rootCause} ${issue.steps.join(" ")} ${slidesLow} ${
-            issue.altSolution || ""
-          } ${issue.escalation}`.toLowerCase();
+            const titleLow = issue.title.toLowerCase();
+            const allShortcutsLow = [
+              ...(issue.primaryShortcuts || []),
+              issue.altShortcut || ""
+            ]
+              .join(" ")
+              .toLowerCase();
+            const slidesLow = (issue.primarySlides || [])
+              .map((s) => `${s.tabLabel} ${s.steps.join(" ")}`)
+              .join(" ")
+              .toLowerCase();
+            const bodyLow = `${issue.keywords || ""} ${issue.rootCause} ${issue.steps.join(" ")} ${slidesLow} ${
+              issue.altSolution || ""
+            } ${issue.escalation}`.toLowerCase();
 
-          let score = 0;
-          for (const tok of tokens) {
-            let matched = false;
-            if (allShortcutsLow.includes(tok)) {
-              score += 12;
-              matched = true;
+            let score = 0;
+            for (const tok of tokens) {
+              let matched = false;
+              if (allShortcutsLow.includes(tok)) {
+                score += 12;
+                matched = true;
+              }
+              if (titleLow.includes(tok)) {
+                score += 8;
+                matched = true;
+              }
+              if (bodyLow.includes(tok)) {
+                score += 3;
+                matched = true;
+              }
+              if (!matched) return null;
             }
-            if (titleLow.includes(tok)) {
-              score += 8;
-              matched = true;
-            }
-            if (bodyLow.includes(tok)) {
-              score += 3;
-              matched = true;
-            }
-            if (!matched) return null;
-          }
-          return { issue, score };
-        })
+            return { issue, score };
+          })
           .filter(Boolean)
           .sort((a, b) => b.score - a.score || a.issue.id - b.issue.id)
           .map((item) => item.issue);
@@ -1589,25 +1950,29 @@
       function renderVisualMedia(ref, isZoomed = false) {
         if (!ref.imgSrc) return ref.html || "";
         const heightClass = isZoomed ? "max-h-[62vh]" : "max-h-[260px]";
+        const cleanBase = ref.imgSrc.replace(/\.(png|jpe?g|webp)$/i, "");
         return `
           <div class="w-full flex flex-col items-center">
             <img
-              src="${escapeHtml(ref.imgSrc)}"
+              src="${escapeHtml(cleanBase + ".png")}"
+              data-attempt="0"
               alt="${escapeHtml(ref.title)}"
               class="w-auto ${heightClass} max-w-full rounded-2xl border border-[#E2E4E3] object-contain shadow-xs"
-              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              onerror="handleImgFallback(this, '${escapeHtml(ref.imgSrc)}')"
             />
             <div class="hidden w-full">
-              ${ref.html || ""}
+              ${ref.html || `<p class="text-xs text-[#5E6460] text-center py-6">Screenshot not found at ${escapeHtml(ref.imgSrc)}</p>`}
             </div>
           </div>
         `;
       }
 
-      function openVisualModal(visualKey, startIndex = 0) {
-        const items = VISUAL_MOCKUPS[visualKey];
+      let activeVisualItems = null;
+
+      function openVisualModalForIssue(issue, startIndex = 0) {
+        const items = getIssueVisualItems(issue);
         if (!items || !items.length) return;
-        activeVisualKey = visualKey;
+        activeVisualItems = items;
         activeVisualIndex = startIndex;
         renderVisualModalContent();
         const modal = document.getElementById("visual-zoom-modal");
@@ -1615,9 +1980,8 @@
       }
 
       function renderVisualModalContent() {
-        const items = VISUAL_MOCKUPS[activeVisualKey];
-        if (!items || !items.length) return;
-        const current = items[activeVisualIndex] || items[0];
+        if (!activeVisualItems || !activeVisualItems.length) return;
+        const current = activeVisualItems[activeVisualIndex] || activeVisualItems[0];
         const titleEl = document.getElementById("visual-zoom-title");
         const captionEl = document.getElementById("visual-zoom-caption");
         const bodyEl = document.getElementById("visual-zoom-body");
@@ -1629,9 +1993,9 @@
         if (bodyEl) bodyEl.innerHTML = renderVisualMedia(current, true);
 
         if (navEl && counterEl) {
-          if (items.length > 1) {
+          if (activeVisualItems.length > 1) {
             navEl.classList.remove("hidden");
-            counterEl.textContent = `${activeVisualIndex + 1} / ${items.length}`;
+            counterEl.textContent = `${activeVisualIndex + 1} / ${activeVisualItems.length}`;
           } else {
             navEl.classList.add("hidden");
           }
@@ -1681,14 +2045,14 @@
           )
           .join("");
 
-        const visualItems = issue.visualKey ? VISUAL_MOCKUPS[issue.visualKey] : null;
+        const visualItems = getIssueVisualItems(issue);
         const screenshotBtnHtml =
           visualItems && visualItems.length > 0
             ? `
             <button
               type="button"
-              data-zoom-visual="${escapeHtml(issue.visualKey)}"
-              class="zoom-visual-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] hover:bg-[#16A34A] text-white text-xs font-semibold shadow-xs active:scale-95 transition shrink-0"
+              id="open-issue-visual-btn"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] hover:bg-[#16A34A] text-white text-xs font-semibold shadow-xs active:scale-95 transition shrink-0"
             >
               <svg class="w-3.5 h-3.5 text-[#A3E635]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <rect x="3" y="4" width="18" height="16" rx="3" />
@@ -1868,14 +2232,13 @@
           </div>
         `;
 
-        // Visual Reference Lightbox Handlers
-        document.querySelectorAll(".zoom-visual-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            openVisualModal(btn.dataset.zoomVisual, 0);
+        const openVisualBtn = document.getElementById("open-issue-visual-btn");
+        if (openVisualBtn) {
+          openVisualBtn.addEventListener("click", () => {
+            openVisualModalForIssue(issue, 0);
           });
-        });
+        }
 
-        // Slide Switcher Handlers (for multi-slide primary solutions)
         document.querySelectorAll(".slide-tab-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             activeSlideIndex = Number(btn.dataset.slideIdx);
@@ -1883,7 +2246,6 @@
           });
         });
 
-        // Copy Alternate Solution
         const copyAltBtn = document.getElementById("copy-alt-reply-btn");
         if (copyAltBtn && issue.altSolution) {
           copyAltBtn.addEventListener("click", () => {
@@ -1892,7 +2254,6 @@
           });
         }
 
-        // Copy Individual '/' Shortcut
         detailContentEl.querySelectorAll(".copy-shortcut-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const sc = btn.dataset.shortcut;
@@ -2015,7 +2376,7 @@
               selectedIssueId = id;
               activeSlideIndex = 0;
               renderList();
-              const chosen = ISSUES.find((i) => i.id === id);
+              const chosen = liveIssues.find((i) => i.id === id);
               if (chosen) {
                 renderDetail(chosen);
                 openDetailModalIfMobile();
@@ -2027,6 +2388,432 @@
         const activeObj = filtered.find((i) => i.id === selectedIssueId);
         if (activeObj) {
           renderDetail(activeObj);
+        }
+      }
+
+      // ==========================================
+      // GitHub Live Sync & Connected Admin Panel
+      // ==========================================
+      const STORAGE_KEYS = {
+        owner: "lif_gh_owner",
+        repo: "lif_gh_repo",
+        token: "lif_gh_token"
+      };
+
+      const CATEGORY_MAP = {
+        links: "Links & Browser",
+        app: "App & TV",
+        account: "Account & Bot"
+      };
+
+      const adminModal = document.getElementById("admin-modal");
+      const openAdminBtn = document.getElementById("open-admin-btn");
+      const closeAdminBtn = document.getElementById("close-admin-btn");
+      const adminDisconnectBtn = document.getElementById("admin-disconnect-btn");
+      const adminConnectGate = document.getElementById("admin-connect-gate");
+      const adminWorkspace = document.getElementById("admin-workspace");
+      const adminConnectForm = document.getElementById("admin-connect-form");
+      const adminConnectError = document.getElementById("admin-connect-error");
+      const adminConnectSubmit = document.getElementById("admin-connect-submit");
+      const adminRepoBadge = document.getElementById("admin-repo-badge");
+      const adminIssueListEl = document.getElementById("admin-issue-list");
+      const adminIssueCountEl = document.getElementById("admin-issue-count");
+      const adminNewBtn = document.getElementById("admin-new-issue-btn");
+      const adminDeleteBtn = document.getElementById("admin-delete-issue-btn");
+      const adminFormHeading = document.getElementById("admin-form-heading");
+      const adminIssueForm = document.getElementById("admin-issue-form");
+      const adminPublishBtn = document.getElementById("admin-publish-btn");
+      const adminDownloadBtn = document.getElementById("admin-download-json-btn");
+
+      function loadSavedGitHubCreds() {
+        const owner = localStorage.getItem(STORAGE_KEYS.owner) || "";
+        const repo = localStorage.getItem(STORAGE_KEYS.repo) || "";
+        const token = localStorage.getItem(STORAGE_KEYS.token) || "";
+        const isConnected = Boolean(owner && repo && token);
+
+        if (isConnected) {
+          if (adminRepoBadge) adminRepoBadge.textContent = `${owner}/${repo}`;
+          if (adminConnectGate) adminConnectGate.classList.add("hidden");
+          if (adminWorkspace) adminWorkspace.classList.remove("hidden");
+          if (adminDisconnectBtn) adminDisconnectBtn.classList.remove("hidden");
+        } else {
+          if (adminConnectGate) adminConnectGate.classList.remove("hidden");
+          if (adminWorkspace) adminWorkspace.classList.add("hidden");
+          if (adminDisconnectBtn) adminDisconnectBtn.classList.add("hidden");
+        }
+        return isConnected;
+      }
+
+      if (adminConnectForm) {
+        adminConnectForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const owner = document.getElementById("gh-owner-input").value.trim();
+          const repo = document.getElementById("gh-repo-input").value.trim();
+          const token = document.getElementById("gh-token-input").value.trim();
+
+          if (!owner || !repo || !token) return;
+
+          if (adminConnectError) adminConnectError.classList.add("hidden");
+          if (adminConnectSubmit) {
+            adminConnectSubmit.disabled = true;
+            adminConnectSubmit.textContent = "Verifying with GitHub...";
+          }
+
+          try {
+            const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: "application/vnd.github+json"
+              }
+            });
+
+            if (!res.ok) {
+              throw new Error(
+                res.status === 401
+                  ? "Invalid Personal Access Token. Please check and try again."
+                  : res.status === 404
+                  ? "Repository not found or token lacks access to this repo."
+                  : `GitHub verification failed (${res.status}).`
+              );
+            }
+
+            localStorage.setItem(STORAGE_KEYS.owner, owner);
+            localStorage.setItem(STORAGE_KEYS.repo, repo);
+            localStorage.setItem(STORAGE_KEYS.token, token);
+
+            loadSavedGitHubCreds();
+            resetAdminForm();
+            renderAdminIssueList();
+            showToast("Connected to GitHub!");
+          } catch (err) {
+            if (adminConnectError) {
+              adminConnectError.textContent = err.message;
+              adminConnectError.classList.remove("hidden");
+            }
+          } finally {
+            if (adminConnectSubmit) {
+              adminConnectSubmit.disabled = false;
+              adminConnectSubmit.textContent = "Connect & Open Admin Panel";
+            }
+          }
+        });
+      }
+
+      if (adminDisconnectBtn) {
+        adminDisconnectBtn.addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEYS.owner);
+          localStorage.removeItem(STORAGE_KEYS.repo);
+          localStorage.removeItem(STORAGE_KEYS.token);
+          if (adminConnectForm) adminConnectForm.reset();
+          loadSavedGitHubCreds();
+          showToast("Disconnected token from this browser");
+        });
+      }
+
+      function openAdminPanel() {
+        const isAlreadyConnected = loadSavedGitHubCreds();
+        if (isAlreadyConnected) {
+          resetAdminForm();
+          renderAdminIssueList();
+        }
+        if (adminModal) adminModal.classList.remove("hidden");
+      }
+
+      function closeAdminPanel() {
+        if (adminModal) adminModal.classList.add("hidden");
+      }
+
+      function renumberIssues() {
+        liveIssues.forEach((issue, index) => {
+          issue.id = index + 1;
+          issue.number = String(index + 1).padStart(2, "0");
+        });
+      }
+
+      function resetAdminForm() {
+        adminEditingId = null;
+        if (adminFormHeading) adminFormHeading.textContent = "Add New Issue";
+        if (adminDeleteBtn) adminDeleteBtn.classList.add("hidden");
+        if (adminIssueForm) adminIssueForm.reset();
+        const catEl = document.getElementById("form-category");
+        if (catEl) catEl.value = "links";
+      }
+
+      function populateAdminForm(issue) {
+        adminEditingId = issue.id;
+        if (adminFormHeading) {
+          adminFormHeading.textContent = `Editing #${issue.number}`;
+        }
+        if (adminDeleteBtn) adminDeleteBtn.classList.remove("hidden");
+        document.getElementById("form-title").value = issue.title || "";
+        document.getElementById("form-category").value = issue.category || "links";
+        document.getElementById("form-primary-shortcuts").value = (issue.primaryShortcuts || []).join(", ");
+        document.getElementById("form-alt-shortcut").value = issue.altShortcut || "";
+        document.getElementById("form-steps").value = (issue.steps || []).join("\n");
+        document.getElementById("form-alt-solution").value = issue.altSolution || "";
+        document.getElementById("form-root-cause").value = issue.rootCause || "";
+        document.getElementById("form-escalation").value = issue.escalation || "";
+        document.getElementById("form-keywords").value = issue.keywords || "";
+        const imgs =
+          issue.customImages && issue.customImages.length
+            ? issue.customImages
+            : issue.visualKey && VISUAL_MOCKUPS[issue.visualKey]
+            ? VISUAL_MOCKUPS[issue.visualKey].map((m) => m.imgSrc).filter(Boolean)
+            : [];
+        document.getElementById("form-images").value = imgs.join(", ");
+      }
+
+      function renderAdminIssueList() {
+        if (!adminIssueListEl) return;
+        if (adminIssueCountEl) adminIssueCountEl.textContent = String(liveIssues.length);
+        adminIssueListEl.innerHTML = liveIssues
+          .map((issue) => {
+            const isEditing = issue.id === adminEditingId;
+            return `
+              <button
+                type="button"
+                data-admin-id="${issue.id}"
+                class="admin-issue-item w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ${
+                  isEditing
+                    ? "bg-[#111111] text-white border-[#111111]"
+                    : "bg-white hover:bg-[#F9FAF9] text-[#111111] border-[#E2E4E3]"
+                }"
+              >
+                <div class="min-w-0 flex-1">
+                  <span class="text-[11px] font-mono-code font-bold ${
+                    isEditing ? "text-[#A3E635]" : "text-[#16A34A]"
+                  }">#${issue.number}</span>
+                  <p class="text-xs font-bold leading-snug truncate mt-0.5">${escapeHtml(issue.title)}</p>
+                </div>
+                <span class="text-[10px] font-medium shrink-0 ${
+                  isEditing ? "text-[#A3A8A5]" : "text-[#8A908C]"
+                }">${escapeHtml(issue.categoryLabel)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        adminIssueListEl.querySelectorAll(".admin-issue-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.adminId);
+            const found = liveIssues.find((i) => i.id === id);
+            if (found) {
+              populateAdminForm(found);
+              renderAdminIssueList();
+            }
+          });
+        });
+      }
+
+      if (openAdminBtn) {
+        openAdminBtn.addEventListener("click", openAdminPanel);
+      }
+      if (closeAdminBtn) {
+        closeAdminBtn.addEventListener("click", closeAdminPanel);
+      }
+      if (adminModal) {
+        adminModal.addEventListener("click", (e) => {
+          if (e.target === adminModal) closeAdminPanel();
+        });
+      }
+      if (adminNewBtn) {
+        adminNewBtn.addEventListener("click", () => {
+          resetAdminForm();
+          renderAdminIssueList();
+        });
+      }
+
+      if (adminDeleteBtn) {
+        adminDeleteBtn.addEventListener("click", () => {
+          if (!adminEditingId) return;
+          liveIssues = liveIssues.filter((i) => i.id !== adminEditingId);
+          renumberIssues();
+          resetAdminForm();
+          renderAdminIssueList();
+          renderList();
+          showToast("Issue removed from draft (Click Publish to save live)");
+        });
+      }
+
+      if (adminIssueForm) {
+        adminIssueForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = document.getElementById("form-title").value.trim();
+          const category = document.getElementById("form-category").value;
+          const primaryShortcuts = document
+            .getElementById("form-primary-shortcuts")
+            .value.split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const altShortcutRaw = document.getElementById("form-alt-shortcut").value.trim();
+          const steps = document
+            .getElementById("form-steps")
+            .value.split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const altSolutionRaw = document.getElementById("form-alt-solution").value.trim();
+          const rootCause = document.getElementById("form-root-cause").value.trim();
+          const escalation = document.getElementById("form-escalation").value.trim();
+          const keywords = document.getElementById("form-keywords").value.trim();
+          const customImages = document
+            .getElementById("form-images")
+            .value.split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          if (!title || !steps.length) {
+            showToast("Title and at least 1 step are required");
+            return;
+          }
+
+          if (adminEditingId) {
+            const idx = liveIssues.findIndex((i) => i.id === adminEditingId);
+            if (idx !== -1) {
+              const existing = liveIssues[idx];
+              liveIssues[idx] = {
+                ...existing,
+                title,
+                category,
+                categoryLabel: CATEGORY_MAP[category] || "Links & Browser",
+                primaryShortcuts,
+                altShortcut: altShortcutRaw || null,
+                steps,
+                primarySlides:
+                  existing.primarySlides && existing.id === 1 && steps.length === existing.steps.length
+                    ? existing.primarySlides
+                    : undefined,
+                altSolution: altSolutionRaw || null,
+                rootCause,
+                escalation,
+                keywords,
+                customImages: customImages.length ? customImages : undefined,
+                visualKey: customImages.length ? undefined : existing.visualKey
+              };
+            }
+            showToast("Issue updated in draft");
+          } else {
+            const nextId = liveIssues.length + 1;
+            const newIssue = {
+              id: nextId,
+              number: String(nextId).padStart(2, "0"),
+              category,
+              categoryLabel: CATEGORY_MAP[category] || "Links & Browser",
+              title,
+              primaryShortcuts,
+              altShortcut: altShortcutRaw || null,
+              steps,
+              altSolution: altSolutionRaw || null,
+              rootCause,
+              escalation,
+              keywords,
+              customImages: customImages.length ? customImages : undefined
+            };
+            liveIssues.push(newIssue);
+            adminEditingId = nextId;
+            showToast("New issue added to draft");
+          }
+
+          renumberIssues();
+          renderAdminIssueList();
+          renderList();
+        });
+      }
+
+      if (adminDownloadBtn) {
+        adminDownloadBtn.addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(liveIssues, null, 2)], {
+            type: "application/json"
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "issues.json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Downloaded issues.json");
+        });
+      }
+
+      if (adminPublishBtn) {
+        adminPublishBtn.addEventListener("click", async () => {
+          const owner = localStorage.getItem(STORAGE_KEYS.owner) || "";
+          const repo = localStorage.getItem(STORAGE_KEYS.repo) || "";
+          const token = localStorage.getItem(STORAGE_KEYS.token) || "";
+
+          if (!owner || !repo || !token) {
+            loadSavedGitHubCreds();
+            showToast("Please connect your GitHub repository first");
+            return;
+          }
+
+          adminPublishBtn.disabled = true;
+          adminPublishBtn.textContent = "Publishing...";
+
+          try {
+            const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/issues.json`;
+            let existingSha = null;
+
+            const getRes = await fetch(apiUrl, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: "application/vnd.github+json"
+              }
+            });
+            if (getRes.ok) {
+              const fileData = await getRes.json();
+              existingSha = fileData.sha;
+            }
+
+            const jsonString = JSON.stringify(liveIssues, null, 2);
+            const encodedContent = btoa(unescape(encodeURIComponent(jsonString)));
+
+            const putBody = {
+              message: `Update issues.json via Lif Admin Panel (${liveIssues.length} issues)`,
+              content: encodedContent
+            };
+            if (existingSha) putBody.sha = existingSha;
+
+            const putRes = await fetch(apiUrl, {
+              method: "PUT",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: "application/vnd.github+json",
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify(putBody)
+            });
+
+            if (!putRes.ok) {
+              const errData = await putRes.json().catch(() => ({}));
+              throw new Error(errData.message || `GitHub API error (${putRes.status})`);
+            }
+
+            showToast("Published live to GitHub! Updates appear in ~30s.");
+          } catch (err) {
+            console.error("GitHub publish error:", err);
+            showToast(`Publish failed: ${err.message}`);
+          } finally {
+            adminPublishBtn.disabled = false;
+            adminPublishBtn.textContent = "Publish Live to GitHub";
+          }
+        });
+      }
+
+      async function loadIssuesFromGitHubJson() {
+        try {
+          const res = await fetch(`issues.json?t=${Date.now()}`, { cache: "no-store" });
+          if (res.ok) {
+            const remoteIssues = await res.json();
+            if (Array.isArray(remoteIssues) && remoteIssues.length > 0) {
+              liveIssues = remoteIssues;
+              renumberIssues();
+              renderList();
+            }
+          }
+        } catch (e) {
+          // Silently keep DEFAULT_ISSUES when issues.json is not created yet
         }
       }
 
@@ -2146,7 +2933,7 @@
       function populateSopShortcuts() {
         if (!sopShortcutsGrid) return;
         const pairs = [];
-        ISSUES.forEach((issue) => {
+        liveIssues.forEach((issue) => {
           (issue.primaryShortcuts || []).forEach((sc) => {
             pairs.push({ sc, id: issue.id, isAlt: false });
           });
@@ -2186,7 +2973,7 @@
             selectedIssueId = id;
             activeSlideIndex = 0;
             renderList();
-            const chosen = ISSUES.find((i) => i.id === id);
+            const chosen = liveIssues.find((i) => i.id === id);
             if (chosen) {
               renderDetail(chosen);
               openDetailModalIfMobile();
@@ -2232,17 +3019,16 @@
       }
       if (visualPrevBtn) {
         visualPrevBtn.addEventListener("click", () => {
-          const items = VISUAL_MOCKUPS[activeVisualKey];
-          if (!items || items.length <= 1) return;
-          activeVisualIndex = (activeVisualIndex - 1 + items.length) % items.length;
+          if (!activeVisualItems || activeVisualItems.length <= 1) return;
+          activeVisualIndex =
+            (activeVisualIndex - 1 + activeVisualItems.length) % activeVisualItems.length;
           renderVisualModalContent();
         });
       }
       if (visualNextBtn) {
         visualNextBtn.addEventListener("click", () => {
-          const items = VISUAL_MOCKUPS[activeVisualKey];
-          if (!items || items.length <= 1) return;
-          activeVisualIndex = (activeVisualIndex + 1) % items.length;
+          if (!activeVisualItems || activeVisualItems.length <= 1) return;
+          activeVisualIndex = (activeVisualIndex + 1) % activeVisualItems.length;
           renderVisualModalContent();
         });
       }
@@ -2259,6 +3045,8 @@
         } else if (e.key === "Escape") {
           if (visualZoomModal && !visualZoomModal.classList.contains("hidden")) {
             visualZoomModal.classList.add("hidden");
+          } else if (adminModal && !adminModal.classList.contains("hidden")) {
+            closeAdminPanel();
           } else if (sopModal && !sopModal.classList.contains("hidden")) {
             sopModal.classList.add("hidden");
           } else if (window.innerWidth < 1024) {
@@ -2290,6 +3078,10 @@
         try {
           syncCategoryPills();
           renderList();
+          loadIssuesFromGitHubJson();
+          if (window.location.hash === "#admin") {
+            openAdminPanel();
+          }
         } catch (err) {
           console.error("Lif initialization warning:", err);
         } finally {
