@@ -513,7 +513,8 @@
     "escalation": "If a member reports that they are still getting this error, fill out the Link Issue form and escalate it to the Link & Bug team.",
     "keywords": "playback",
     "customImages": [
-      "images/issue-24-issue.jpeg"
+      "images/issue-24-issue.jpeg",
+      "images/issue-24-playback-id-issue-2.jpeg"
     ]
   }
 ]
