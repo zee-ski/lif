@@ -495,5 +495,25 @@
     "customImages": [
       "images/issue-23-video-is-private.jpeg"
     ]
+  },
+  {
+    "id": 24,
+    "number": "24",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Playback ID Issue",
+    "primaryShortcuts": [],
+    "altShortcut": null,
+    "steps": [
+      "1. Share the open link with the member.",
+      "2. Ask the member to switch networks (Wi-Fi ↔ Mobile Data), restart the device, and try again."
+    ],
+    "altSolution": null,
+    "rootCause": "Browser rendering stall or interrupted stream handshake when opening the personal session link.",
+    "escalation": "If a member reports that they are still getting this error, fill out the Link Issue form and escalate it to the Link & Bug team.",
+    "keywords": "playback",
+    "customImages": [
+      "images/issue-24-issue.jpeg"
+    ]
   }
 ]
