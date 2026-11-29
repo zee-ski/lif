@@ -472,5 +472,28 @@
     ],
     "altSolution": null,
     "escalation": "If everything in CRM is already active and configured properly yet the member still does not receive messages, fill the Link & Bug issue form."
+  },
+  {
+    "id": 23,
+    "number": "23",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Video is Private",
+    "primaryShortcuts": [
+      "personal link"
+    ],
+    "altShortcut": "Open Link",
+    "steps": [
+      "1. Check the link shared above and confirm which session is running — Free, Paid, Bonus, or HHP.",
+      "2. Share the personal link again or open the same link once more.",
+      "3. Ask the member to close all open tabs and then click the shared link again."
+    ],
+    "altSolution": null,
+    "rootCause": "This issue occurred because the session team made the link private after the session ended.",
+    "escalation": "Please do not share any troubleshooting steps with the member. If all the links have already been shared and the member is still facing the issue, please fill out the Link & Bug Form.",
+    "keywords": "private",
+    "customImages": [
+      "images/issue-23-video-is-private.jpeg"
+    ]
   }
 ]
