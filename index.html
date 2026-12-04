@@ -298,20 +298,29 @@
           </div>
 
           <!-- Mobile Subtle Admin Button (Right Side) -->
-          <button
-            id="open-admin-btn-mobile"
-            type="button"
-            class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-transparent hover:bg-white/80 border border-[#E2E4E3] text-[11px] font-medium text-[#5E6460] hover:text-[#111111] active:scale-95 transition"
-          >
-            <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="3" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-            <span>Admin</span>
-          </button>
+          <div class="lg:hidden flex items-center gap-1.5">
+            <button
+              id="open-feedback-btn-mobile"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-[#DCFCE7] border border-[#E2E4E3] text-[11px] font-semibold text-[#15803D] active:scale-95 transition"
+            >
+              <span>+ Request / Feedback</span>
+            </button>
+            <button
+              id="open-admin-btn-mobile"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-transparent hover:bg-white/80 border border-[#E2E4E3] text-[11px] font-medium text-[#5E6460] hover:text-[#111111] active:scale-95 transition"
+            >
+              <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>Admin</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Right Side: Category Segmented Control + Desktop Subtle Admin Button -->
+        <!-- Right Side: Category Segmented Control + Request/Feedback & Desktop Subtle Admin Button -->
         <div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-2.5 sm:gap-3">
           <nav
             aria-label="Issue Categories"
@@ -346,6 +355,18 @@
               Account &amp; Bot
             </button>
           </nav>
+
+          <button
+            id="open-feedback-btn"
+            type="button"
+            title="Submit Feedback or Request a New Issue"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#DCFCE7] border border-[#E2E4E3] hover:border-[#16A34A]/40 text-xs font-semibold text-[#15803D] active:scale-95 transition shrink-0"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+            <span>Feedback / Request</span>
+          </button>
 
           <button
             id="open-admin-btn"
@@ -638,7 +659,35 @@
       </div>
 
       <!-- Step 2: Full-Page Admin Workspace (Identical 12-Col Grid as Main Lif Page) -->
-      <div id="admin-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="admin-workspace" class="hidden space-y-5">
+        <!-- Admin Mode Switcher Tabs: Manage Issues vs Support Feedback & Requests -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-white p-1.5 rounded-full border border-[#E2E4E3] shadow-xs inline-flex items-center gap-1">
+            <button
+              type="button"
+              id="admin-tab-issues-btn"
+              class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#111111] text-white shadow-xs transition"
+            >
+              Manage Issues
+            </button>
+            <button
+              type="button"
+              id="admin-tab-feedback-btn"
+              class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-[#5E6460] hover:text-[#111111] transition inline-flex items-center gap-2"
+            >
+              <span>Feedback &amp; Issue Requests</span>
+              <span
+                id="admin-pending-feedback-badge"
+                class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-mono-code font-bold"
+              >
+                0
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab A: Manage Issues Grid -->
+        <div id="admin-issues-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Column (5 cols): Search + Issue Directory (Matches Normal Page) -->
         <section class="lg:col-span-5 bg-white rounded-[28px] p-4 sm:p-5 border border-[#E2E4E3] shadow-xs lg:sticky lg:top-6">
           <div class="flex items-center justify-between gap-2 mb-3">
@@ -896,12 +945,176 @@
             </div>
           </form>
         </section>
+        </div>
+
+        <!-- Tab B: Feedback & Issue Requests Inbox -->
+        <div id="admin-feedback-view" class="hidden space-y-4">
+          <section class="bg-white rounded-[28px] p-5 sm:p-7 border border-[#E2E4E3] shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#EAEAEA]">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-[#111111]">
+                  Support Team Feedback &amp; Requested Issues
+                </h2>
+                <p class="text-xs text-[#5E6460] mt-0.5">
+                  Review new issue requests or tool feedback submitted by agents, then mark as <strong>Done</strong> or <strong>Rejected</strong>.
+                </p>
+              </div>
+              <div class="inline-flex rounded-full bg-[#F7F8F7] p-1 border border-[#E2E4E3]">
+                <button
+                  type="button"
+                  data-fb-filter="all"
+                  class="fb-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-[#111111] text-white transition"
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  data-fb-filter="pending"
+                  class="fb-filter-btn px-3 py-1 rounded-full text-xs font-bold text-[#5E6460] hover:text-[#111111] transition"
+                >
+                  Pending
+                </button>
+                <button
+                  type="button"
+                  data-fb-filter="done"
+                  class="fb-filter-btn px-3 py-1 rounded-full text-xs font-bold text-[#5E6460] hover:text-[#111111] transition"
+                >
+                  Done
+                </button>
+                <button
+                  type="button"
+                  data-fb-filter="rejected"
+                  class="fb-filter-btn px-3 py-1 rounded-full text-xs font-bold text-[#5E6460] hover:text-[#111111] transition"
+                >
+                  Rejected
+                </button>
+              </div>
+            </div>
+
+            <div id="admin-feedback-list" class="space-y-3"></div>
+          </section>
+        </div>
       </div>
 
       <!-- Footer -->
       <footer class="mt-12 text-center">
         <p class="text-xs font-medium text-[#5E6460]">Made with love by Link &amp; Bug team</p>
       </footer>
+    </div>
+
+    <!-- Support Team Feedback & New Issue Request Modal -->
+    <div
+      id="feedback-modal"
+      class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+    >
+      <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scroll rounded-[28px] p-6 sm:p-7 border border-[#E2E4E3] shadow-2xl">
+        <div class="flex items-center justify-between pb-4 border-b border-[#EAEAEA]">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold uppercase tracking-wider">
+              Support Team Input
+            </span>
+            <h2 class="text-xl font-extrabold text-[#111111] mt-1">
+              Submit Feedback or Request Issue
+            </h2>
+          </div>
+          <button
+            id="close-feedback-btn"
+            type="button"
+            class="w-9 h-9 rounded-full bg-[#F2F2F2] hover:bg-[#111111] hover:text-white text-[#111111] flex items-center justify-center font-bold text-lg transition"
+          >
+            ×
+          </button>
+        </div>
+
+        <form id="support-feedback-form" class="mt-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                Request Type *
+              </label>
+              <select
+                id="fb-type"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-semibold text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+              >
+                <option value="New Issue Request">New Issue to Include</option>
+                <option value="Existing Issue Update">Update Existing Issue</option>
+                <option value="Tool Feedback / Bug">Tool Feedback / Bug</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+                Severity *
+              </label>
+              <select
+                id="fb-severity"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-semibold text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+              >
+                <option value="Low">Low — Minor improvement</option>
+                <option value="Medium" selected>Medium — Common member query</option>
+                <option value="High">High — Frequent blocker</option>
+                <option value="Critical">Critical — Urgent live session issue</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+              Your Name / Agent Name *
+            </label>
+            <input
+              id="fb-agent-name"
+              type="text"
+              required
+              placeholder="e.g. Rohan / Support Team"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-medium text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+              Issue Title or Feedback Summary *
+            </label>
+            <input
+              id="fb-title"
+              type="text"
+              required
+              placeholder="e.g. Add troubleshooting steps for iOS Chrome sound issue"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm font-semibold text-[#111111] focus:bg-white focus:outline-none focus:border-[#16A34A]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6460] mb-1">
+              Details / Suggested Steps *
+            </label>
+            <textarea
+              id="fb-details"
+              rows="4"
+              required
+              placeholder="Describe the member issue, error message, suggested solution steps, or tool feedback..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F7] border border-[#E2E4E3] text-sm text-[#111111] leading-relaxed focus:bg-white focus:outline-none focus:border-[#16A34A]"
+            ></textarea>
+          </div>
+
+          <div class="pt-1 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              id="cancel-feedback-btn"
+              class="px-4 py-2.5 rounded-full bg-[#F2F2F2] hover:bg-[#111111] text-[#111111] hover:text-white text-xs font-bold transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              id="submit-feedback-btn"
+              class="px-5 py-2.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold shadow-xs active:scale-95 transition"
+            >
+              Submit to Admin
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Agent SOP & Shortcut Directory Modal -->
@@ -1846,6 +2059,7 @@
 
       // Live Working Issue Dataset
       let liveIssues = JSON.parse(JSON.stringify(DEFAULT_ISSUES));
+      let liveFeedbacks = [];
 
       // State
       let activeCategory = "all";
@@ -1855,6 +2069,7 @@
       let activeVisualKey = null;
       let activeVisualIndex = 0;
       let adminEditingId = null;
+      let adminFeedbackFilter = "all";
 
       // DOM References
       const searchInput = document.getElementById("search-input");
@@ -2496,7 +2711,8 @@
       const STORAGE_KEYS = {
         owner: "lif_gh_owner",
         repo: "lif_gh_repo",
-        token: "lif_gh_token"
+        token: "lif_gh_token",
+        feedback: "lif_feedback_submissions"
       };
 
       const CATEGORY_MAP = {
@@ -2529,6 +2745,329 @@
       const adminIssueForm = document.getElementById("admin-issue-form");
       const adminPublishBtn = document.getElementById("admin-publish-btn");
       const adminDownloadBtn = document.getElementById("admin-download-json-btn");
+
+      const adminTabIssuesBtn = document.getElementById("admin-tab-issues-btn");
+      const adminTabFeedbackBtn = document.getElementById("admin-tab-feedback-btn");
+      const adminIssuesView = document.getElementById("admin-issues-view");
+      const adminFeedbackView = document.getElementById("admin-feedback-view");
+      const adminFeedbackListEl = document.getElementById("admin-feedback-list");
+      const adminPendingFeedbackBadge = document.getElementById("admin-pending-feedback-badge");
+
+      const feedbackModal = document.getElementById("feedback-modal");
+      const openFeedbackBtn = document.getElementById("open-feedback-btn");
+      const openFeedbackBtnMobile = document.getElementById("open-feedback-btn-mobile");
+      const closeFeedbackBtn = document.getElementById("close-feedback-btn");
+      const cancelFeedbackBtn = document.getElementById("cancel-feedback-btn");
+      const supportFeedbackForm = document.getElementById("support-feedback-form");
+      const submitFeedbackBtn = document.getElementById("submit-feedback-btn");
+
+      function updatePendingFeedbackBadge() {
+        const pendingCount = liveFeedbacks.filter((f) => f.status === "pending").length;
+        if (adminPendingFeedbackBadge) {
+          adminPendingFeedbackBadge.textContent = String(pendingCount);
+        }
+      }
+
+      function mergeLocalAndRemoteFeedbacks(remoteList) {
+        let localList = [];
+        try {
+          localList = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedback) || "[]");
+        } catch (e) {
+          localList = [];
+        }
+        const map = new Map();
+        (Array.isArray(remoteList) ? remoteList : []).forEach((item) => map.set(item.id, item));
+        (Array.isArray(localList) ? localList : []).forEach((item) => {
+          if (!map.has(item.id)) map.set(item.id, item);
+        });
+        liveFeedbacks = Array.from(map.values()).sort(
+          (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+        );
+        updatePendingFeedbackBadge();
+      }
+
+      function saveFeedbacksLocally() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.feedback, JSON.stringify(liveFeedbacks));
+        } catch (e) {}
+        updatePendingFeedbackBadge();
+      }
+
+      async function syncFeedbackJsonToGitHub(commitMsg) {
+        const owner = localStorage.getItem(STORAGE_KEYS.owner) || "";
+        const repo = localStorage.getItem(STORAGE_KEYS.repo) || "";
+        const token = localStorage.getItem(STORAGE_KEYS.token) || "";
+        if (!owner || !repo || !token) return false;
+
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/feedback.json`;
+        let existingSha = null;
+        const getRes = await fetch(apiUrl, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json"
+          }
+        });
+        if (getRes.ok) {
+          const fileData = await getRes.json();
+          existingSha = fileData.sha;
+        }
+
+        const jsonString = JSON.stringify(liveFeedbacks, null, 2);
+        const encodedContent = btoa(unescape(encodeURIComponent(jsonString)));
+        const putBody = {
+          message: commitMsg || `Update feedback.json (${liveFeedbacks.length} items)`,
+          content: encodedContent
+        };
+        if (existingSha) putBody.sha = existingSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(putBody)
+        });
+        return putRes.ok;
+      }
+
+      function openFeedbackModal() {
+        if (feedbackModal) feedbackModal.classList.remove("hidden");
+      }
+
+      function closeFeedbackModal() {
+        if (feedbackModal) feedbackModal.classList.add("hidden");
+      }
+
+      if (openFeedbackBtn) openFeedbackBtn.addEventListener("click", openFeedbackModal);
+      if (openFeedbackBtnMobile) openFeedbackBtnMobile.addEventListener("click", openFeedbackModal);
+      if (closeFeedbackBtn) closeFeedbackBtn.addEventListener("click", closeFeedbackModal);
+      if (cancelFeedbackBtn) cancelFeedbackBtn.addEventListener("click", closeFeedbackModal);
+      if (feedbackModal) {
+        feedbackModal.addEventListener("click", (e) => {
+          if (e.target === feedbackModal) closeFeedbackModal();
+        });
+      }
+
+      if (supportFeedbackForm) {
+        supportFeedbackForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const type = document.getElementById("fb-type").value;
+          const severity = document.getElementById("fb-severity").value;
+          const agentName = document.getElementById("fb-agent-name").value.trim();
+          const title = document.getElementById("fb-title").value.trim();
+          const details = document.getElementById("fb-details").value.trim();
+
+          if (!agentName || !title || !details) return;
+
+          if (submitFeedbackBtn) {
+            submitFeedbackBtn.disabled = true;
+            submitFeedbackBtn.textContent = "Submitting...";
+          }
+
+          const newEntry = {
+            id: "fb_" + Date.now(),
+            type,
+            severity,
+            agentName,
+            title,
+            details,
+            status: "pending",
+            createdAt: new Date().toISOString()
+          };
+
+          liveFeedbacks.unshift(newEntry);
+          saveFeedbacksLocally();
+
+          try {
+            await syncFeedbackJsonToGitHub(`New support feedback: ${title}`);
+          } catch (err) {
+            // Kept safely in localStorage if browser has no admin token
+          }
+
+          supportFeedbackForm.reset();
+          document.getElementById("fb-severity").value = "Medium";
+          if (submitFeedbackBtn) {
+            submitFeedbackBtn.disabled = false;
+            submitFeedbackBtn.textContent = "Submit to Admin";
+          }
+          closeFeedbackModal();
+          renderAdminFeedbackList();
+          showToast("Feedback & request submitted to Admin!");
+        });
+      }
+
+      function switchAdminSubTab(tabName) {
+        if (tabName === "feedback") {
+          if (adminTabFeedbackBtn) {
+            adminTabFeedbackBtn.classList.add("bg-[#111111]", "text-white", "shadow-xs");
+            adminTabFeedbackBtn.classList.remove("text-[#5E6460]");
+          }
+          if (adminTabIssuesBtn) {
+            adminTabIssuesBtn.classList.remove("bg-[#111111]", "text-white", "shadow-xs");
+            adminTabIssuesBtn.classList.add("text-[#5E6460]");
+          }
+          if (adminIssuesView) adminIssuesView.classList.add("hidden");
+          if (adminFeedbackView) adminFeedbackView.classList.remove("hidden");
+          renderAdminFeedbackList();
+        } else {
+          if (adminTabIssuesBtn) {
+            adminTabIssuesBtn.classList.add("bg-[#111111]", "text-white", "shadow-xs");
+            adminTabIssuesBtn.classList.remove("text-[#5E6460]");
+          }
+          if (adminTabFeedbackBtn) {
+            adminTabFeedbackBtn.classList.remove("bg-[#111111]", "text-white", "shadow-xs");
+            adminTabFeedbackBtn.classList.add("text-[#5E6460]");
+          }
+          if (adminFeedbackView) adminFeedbackView.classList.add("hidden");
+          if (adminIssuesView) adminIssuesView.classList.remove("hidden");
+        }
+      }
+
+      if (adminTabIssuesBtn) {
+        adminTabIssuesBtn.addEventListener("click", () => switchAdminSubTab("issues"));
+      }
+      if (adminTabFeedbackBtn) {
+        adminTabFeedbackBtn.addEventListener("click", () => switchAdminSubTab("feedback"));
+      }
+
+      document.querySelectorAll(".fb-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          adminFeedbackFilter = btn.dataset.fbFilter;
+          document.querySelectorAll(".fb-filter-btn").forEach((b) => {
+            if (b.dataset.fbFilter === adminFeedbackFilter) {
+              b.classList.add("bg-[#111111]", "text-white");
+              b.classList.remove("text-[#5E6460]");
+            } else {
+              b.classList.remove("bg-[#111111]", "text-white");
+              b.classList.add("text-[#5E6460]");
+            }
+          });
+          renderAdminFeedbackList();
+        });
+      });
+
+      function getSeverityBadgeClasses(sev) {
+        switch (sev) {
+          case "Critical":
+            return "bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]";
+          case "High":
+            return "bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA]";
+          case "Low":
+            return "bg-[#F2F2F2] text-[#5E6460] border border-[#E2E4E3]";
+          default:
+            return "bg-[#FEFCE8] text-[#A16207] border border-[#FEF08A]";
+        }
+      }
+
+      function renderAdminFeedbackList() {
+        if (!adminFeedbackListEl) return;
+        updatePendingFeedbackBadge();
+
+        const filtered = liveFeedbacks.filter((item) =>
+          adminFeedbackFilter === "all" ? true : item.status === adminFeedbackFilter
+        );
+
+        if (!filtered.length) {
+          adminFeedbackListEl.innerHTML = `
+            <div class="py-12 px-4 rounded-2xl bg-[#F7F8F7] border border-dashed border-[#CBD0CD] text-center">
+              <p class="text-sm font-bold text-[#111111]">No feedback or requests in this view</p>
+              <p class="text-xs text-[#5E6460] mt-1">Submissions from the support team will appear here.</p>
+            </div>
+          `;
+          return;
+        }
+
+        adminFeedbackListEl.innerHTML = filtered
+          .map((item) => {
+            const dateStr = item.createdAt
+              ? new Date(item.createdAt).toLocaleString([], {
+                  dateStyle: "medium",
+                  timeStyle: "short"
+                })
+              : "";
+            const statusBadge =
+              item.status === "done"
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-bold uppercase">Done</span>`
+                : item.status === "rejected"
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] text-[11px] font-bold uppercase">Rejected</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold uppercase">Pending</span>`;
+
+            return `
+              <div class="rounded-2xl p-4 sm:p-5 bg-[#F7F8F7] border border-[#E2E4E3] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="space-y-2 min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${statusBadge}
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getSeverityBadgeClasses(item.severity)}">
+                      Severity: ${escapeHtml(item.severity || "Medium")}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white border border-[#E2E4E3] text-[11px] font-semibold text-[#5E6460]">
+                      ${escapeHtml(item.type || "Request")}
+                    </span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-[#111111] leading-snug">
+                    ${escapeHtml(item.title)}
+                  </h3>
+                  <p class="text-xs sm:text-sm text-[#111111] whitespace-pre-line leading-relaxed bg-white p-3 rounded-xl border border-[#E2E4E3]">
+                    ${escapeHtml(item.details)}
+                  </p>
+                  <p class="text-[11px] font-medium text-[#5E6460]">
+                    Submitted by <strong class="text-[#111111]">${escapeHtml(item.agentName)}</strong>${
+              dateStr ? ` • ${escapeHtml(dateStr)}` : ""
+            }
+                  </p>
+                </div>
+
+                <div class="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-fb-id="${escapeHtml(item.id)}"
+                    data-fb-action="done"
+                    class="fb-action-btn px-3.5 py-2 rounded-full text-xs font-bold transition ${
+                      item.status === "done"
+                        ? "bg-[#16A34A] text-white"
+                        : "bg-white hover:bg-[#16A34A] text-[#15803D] hover:text-white border border-[#16A34A]/40"
+                    }"
+                  >
+                    ✓ Mark Done
+                  </button>
+                  <button
+                    type="button"
+                    data-fb-id="${escapeHtml(item.id)}"
+                    data-fb-action="rejected"
+                    class="fb-action-btn px-3.5 py-2 rounded-full text-xs font-bold transition ${
+                      item.status === "rejected"
+                        ? "bg-[#DC2626] text-white"
+                        : "bg-white hover:bg-[#DC2626] text-[#DC2626] hover:text-white border border-[#FECACA]"
+                    }"
+                  >
+                    ✕ Reject
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        adminFeedbackListEl.querySelectorAll(".fb-action-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.fbId;
+            const action = btn.dataset.fbAction;
+            const target = liveFeedbacks.find((f) => f.id === id);
+            if (!target) return;
+            target.status = action;
+            target.updatedAt = new Date().toISOString();
+            saveFeedbacksLocally();
+            renderAdminFeedbackList();
+            showToast(
+              action === "done"
+                ? "Marked as Done (Click Publish Live to sync to GitHub)"
+                : "Marked as Rejected (Click Publish Live to sync to GitHub)"
+            );
+          });
+        });
+      }
 
       const modeSingleBtn = document.getElementById("mode-single-btn");
       const modeSlidesBtn = document.getElementById("mode-slides-btn");
@@ -3361,6 +3900,13 @@
               throw new Error(errData.message || `GitHub API error (${putRes.status})`);
             }
 
+            // 3. Also sync feedback.json if there are any feedback/request responses
+            if (liveFeedbacks.length > 0) {
+              await syncFeedbackJsonToGitHub(
+                `Update feedback.json via Lif Admin Panel (${liveFeedbacks.length} responses)`
+              );
+            }
+
             showToast("Published live to GitHub! Updates appear in ~30s.");
           } catch (err) {
             console.error("GitHub publish error:", err);
@@ -3385,6 +3931,18 @@
           }
         } catch (e) {
           // Silently keep DEFAULT_ISSUES when issues.json is not created yet
+        }
+
+        try {
+          const fbRes = await fetch(`feedback.json?t=${Date.now()}`, { cache: "no-store" });
+          if (fbRes.ok) {
+            const remoteFb = await fbRes.json();
+            mergeLocalAndRemoteFeedbacks(remoteFb);
+          } else {
+            mergeLocalAndRemoteFeedbacks([]);
+          }
+        } catch (e) {
+          mergeLocalAndRemoteFeedbacks([]);
         }
       }
 
@@ -3616,6 +4174,8 @@
         } else if (e.key === "Escape") {
           if (visualZoomModal && !visualZoomModal.classList.contains("hidden")) {
             visualZoomModal.classList.add("hidden");
+          } else if (feedbackModal && !feedbackModal.classList.contains("hidden")) {
+            closeFeedbackModal();
           } else if (sopModal && !sopModal.classList.contains("hidden")) {
             sopModal.classList.add("hidden");
           } else if (window.innerWidth < 1024) {
