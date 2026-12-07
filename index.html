@@ -1120,7 +1120,29 @@
         setTimeout(hideSplash, 1350);
       });
 
+      // Automatically load your saved issues.json from GitHub on startup
+      async function loadSavedIssuesFromGitHub() {
+        try {
+          const res = await fetch(`issues.json?t=${Date.now()}`, { cache: "no-store" });
+          if (res.ok) {
+            const remoteIssues = await res.json();
+            if (Array.isArray(remoteIssues) && remoteIssues.length > 0) {
+              liveIssues = remoteIssues;
+              liveIssues.forEach((issue, idx) => {
+                issue.id = idx + 1;
+                issue.number = String(idx + 1).padStart(2, "0");
+              });
+              selectedIssueId = window.innerWidth >= 1024 ? liveIssues[0].id : null;
+              renderList();
+            }
+          }
+        } catch (err) {
+          console.warn("Using fallback issues until issues.json is fetched:", err);
+        }
+      }
+
       renderList();
+      loadSavedIssuesFromGitHub();
       setTimeout(hideSplash, 1350);
     </script>
   </body>
