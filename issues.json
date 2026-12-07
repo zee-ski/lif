@@ -554,10 +554,7 @@
     ],
     "altShortcut": null,
     "steps": [
-      "We would like to inform you that we have detected suspicious activity on your account, as some of the referral numbers appear to be invalid, and most of them have not completed the registration process.",
-      "Due to this, we regret to inform you that you will no longer be able to access the Habuild App or Dashboard, and these referrals will not be counted.",
-      "However, you can still attend the sessions. We will continue sharing session reminders and joining links with you so that you can participate without any interruption.",
-      "We understand this may be disappointing and apologize for the inconvenience. Thank you for your understanding."
+      "We would like to inform you that we have detected suspicious activity on your account, as some of the referral numbers appear to be invalid, and most of them have not completed the registration process.\n\nDue to this, we regret to inform you that you will no longer be able to access the Habuild App or Dashboard, and these referrals will not be counted\n.\nHowever, you can still attend the sessions. We will continue sharing session reminders and joining links with you so that you can participate without any interruption.\n\nWe understand this may be disappointing and apologize for the inconvenience. Thank you for your understanding."
     ],
     "altSolution": null,
     "rootCause": "User is banned for the suspicious referral.",
@@ -565,6 +562,7 @@
     "keywords": "",
     "customImages": [
       "images/issue-26-user-is-not-valid.jpeg"
-    ]
+    ],
+    "resolutionFormat": "paragraph"
   }
 ]
