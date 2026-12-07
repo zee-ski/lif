@@ -542,5 +542,29 @@
       "images/issue-25-issue-1.jpeg",
       "images/issue-25-issue-2.jpeg"
     ]
+  },
+  {
+    "id": 26,
+    "number": "26",
+    "category": "account",
+    "categoryLabel": "Account & Bot",
+    "title": "User is not valid",
+    "primaryShortcuts": [
+      "Check the CRM Free Program member"
+    ],
+    "altShortcut": null,
+    "steps": [
+      "We would like to inform you that we have detected suspicious activity on your account, as some of the referral numbers appear to be invalid, and most of them have not completed the registration process.",
+      "Due to this, we regret to inform you that you will no longer be able to access the Habuild App or Dashboard, and these referrals will not be counted.",
+      "However, you can still attend the sessions. We will continue sharing session reminders and joining links with you so that you can participate without any interruption.",
+      "We understand this may be disappointing and apologize for the inconvenience. Thank you for your understanding."
+    ],
+    "altSolution": null,
+    "rootCause": "User is banned for the suspicious referral.",
+    "escalation": "If member reports the issue again and again, escalate it to Gift team by filling the Yoga Query form.",
+    "keywords": "",
+    "customImages": [
+      "images/issue-26-user-is-not-valid.jpeg"
+    ]
   }
 ]
