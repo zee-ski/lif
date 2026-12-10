@@ -162,7 +162,6 @@
       "/buffering"
     ],
     "altShortcut": null,
-    "visualKey": "buffering_ref",
     "keywords": "buffering video not loading slow network airplane mode youtube cache",
     "rootCause": "Unstable internet bandwidth, temporary network drop, or stale YouTube app cache.",
     "steps": [
@@ -173,7 +172,9 @@
       "Check for a YouTube update in the Play Store, update it, and rejoin the session."
     ],
     "altSolution": null,
-    "escalation": "If buffering continues on a verified high-speed connection across multiple devices, log the issue on the Link & Bug form with a screenshot."
+    "escalation": "If buffering continues on a verified high-speed connection across multiple devices, log the issue on the Link & Bug form with a screen recording.",
+    "resolutionFormat": "points",
+    "customImages": []
   },
   {
     "id": 7,
