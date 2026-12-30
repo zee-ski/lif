@@ -562,7 +562,8 @@
     "escalation": "If member reports the issue again and again, escalate it to Gift team by filling the Yoga Query form.",
     "keywords": "",
     "customImages": [
-      "images/issue-26-user-is-not-valid.jpeg"
+      "images/issue-26-user-is-not-valid.jpeg",
+      "images/issue-26-user-is-not-valid-2.jpeg"
     ],
     "resolutionFormat": "paragraph"
   }
