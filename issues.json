@@ -566,5 +566,27 @@
       "images/issue-26-user-is-not-valid-2.jpeg"
     ],
     "resolutionFormat": "paragraph"
+  },
+  {
+    "id": 27,
+    "number": "27",
+    "category": "links",
+    "categoryLabel": "Links & Browser",
+    "title": "Default Browser",
+    "primaryShortcuts": [
+      "/defahult browser"
+    ],
+    "altShortcut": "/App",
+    "resolutionFormat": "paragraph",
+    "steps": [
+      "We understand your concern and apologize for the inconvenience caused to you🙏. The issue is likely because your default browser is not set to Google Chrome. To resolve this, please follow these steps to change your default browser to Chrome:\n\n*For Windows:*\nOpen Settings (Press Win + I).\nGo to Apps > Default apps.\nScroll down and find Web browser.\nClick on the current default browser and select Google Chrome from the list.\n\n*For Android:*\nOpen Settings on your phone.\nGo to Apps > Default apps.\nTap on the Browser app and select Google Chrome.\n\n*For iPhone (iOS):*\nOpen Settings and scroll down to find Chrome.\nTap on Default Browser App.\nSelect Google Chrome.\n\n*Also, please share your browser and mobile phone name & model*\n\nOnce you've made this change, try accessing the link again. \nIf the issue still persists, please let us know—we’ll be happy to assist you further and ensure a smooth experience for you."
+    ],
+    "altSolution": "If the member is not tech-savvy or gets frustrated with manual Default browser changing, share the Habuild App download link (/App) so they bypass the browser completely.",
+    "rootCause": "",
+    "escalation": "If the issue persists even after changing the browser or member need help setting the default browser then capture a screenshot and escalate via the Link & Bug form using /link specialist.",
+    "keywords": "",
+    "customImages": [
+      "images/issue-27-default-browser.jpeg"
+    ]
   }
 ]
